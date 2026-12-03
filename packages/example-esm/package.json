@@ -37,7 +37,7 @@
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.15.47",
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.1",
+    "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.9",
