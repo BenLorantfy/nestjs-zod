@@ -1,0 +1,180 @@
+name: Tests
+
+# Reusable workflow with all tests. Used by test-and-build.yml (push / PR) and
+# release.yml (before publishing).
+on:
+  workflow_call:
+
+jobs:
+  checks:
+    name: Build, lint and typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Uses the pnpm version from `packageManager` in package.json
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+      - run: pnpm install
+      - name: Build z
+        run: cd packages/z && pnpm build
+      - name: Test z
+        run: cd packages/z && pnpm test
+      - name: Build nestjs-zod
+        run: cd packages/nestjs-zod && pnpm build
+      - name: Check formatting of nestjs-zod
+        run: cd packages/nestjs-zod && pnpm run format:check
+      - name: Lint nestjs-zod
+        run: cd packages/nestjs-zod && pnpm run lint
+      - name: Typecheck nestjs-zod
+        run: cd packages/nestjs-zod && pnpm run typecheck
+
+  unit:
+    name: Unit tests (NestJS ${{ matrix.nest }}, Node.js ${{ matrix.node || '.nvmrc' }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # NestJS 12 is ESM-only: Jest can only require() it on Node >= 24.9
+          - nest: 12
+            node: ''
+          - nest: 11
+            node: ''
+          # nestjs-zod itself still supports older Node.js versions: keep
+          # testing NestJS 11 on the oldest Node.js version the build tooling
+          # supports
+          - nest: 11
+            node: '22'
+    env:
+      NEST_VERSION: ${{ matrix.nest }}
+      # The repo requires the Node.js version from .nvmrc for development
+      # (engines + engine-strict, see .npmrc)
+      npm_config_engine_strict: ${{ matrix.node == '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Use Node.js ${{ matrix.node || 'from .nvmrc' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          node-version-file: ${{ matrix.node == '' && '.nvmrc' || '' }}
+          cache: 'pnpm'
+      - run: pnpm install
+      - name: Build z
+        run: cd packages/z && pnpm build
+      - name: Test nestjs-zod
+        run: cd packages/nestjs-zod && pnpm test
+      - name: Build nestjs-zod
+        run: cd packages/nestjs-zod && pnpm build
+
+  examples:
+    name: Example apps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+      - run: pnpm install
+      - name: Build nestjs-zod
+        run: cd packages/nestjs-zod && pnpm build
+      - name: Build example-dual-zods app
+        run: cd packages/example-dual-zods && pnpm run build
+      - name: Test example-dual-zods app
+        run: cd packages/example-dual-zods && pnpm run test
+      - name: Build example app
+        run: cd packages/example && pnpm build
+      - name: Test example app
+        run: cd packages/example && pnpm test
+      - name: Build example-esm app
+        run: cd packages/example-esm && pnpm build
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(cd packages/example-dual-zods && pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+      - name: Install Playwright Browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: cd packages/example-dual-zods && pnpm exec playwright install --with-deps
+      - name: Test example-dual-zods app swagger
+        run: |
+          cd packages/example-dual-zods
+          pnpm run start &
+          timeout 120 sh -c 'until curl -sf http://localhost:3000/api/zod-v4-json > /dev/null; do sleep 1; done'
+          pnpm run test:swagger
+      - name: Test example app swagger
+        run: |
+          cd packages/example
+          pnpm run start &
+          timeout 120 sh -c 'until curl -sf http://localhost:3001/api-json > /dev/null; do sleep 1; done'
+          pnpm run test:swagger
+      - name: Test example-esm app swagger
+        run: |
+          cd packages/example-esm
+          pnpm run start &
+          timeout 120 sh -c 'until curl -sf http://localhost:3002/api-json > /dev/null; do sleep 1; done'
+          pnpm run test:swagger
+
+  pack:
+    name: Pack nestjs-zod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+      - run: pnpm install
+      - name: Build and pack nestjs-zod
+        run: |
+          cd packages/nestjs-zod
+          pnpm build
+          pnpm pack --out ../../nestjs-zod.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nestjs-zod-tarball
+          path: nestjs-zod.tgz
+
+  consumer:
+    name: Consumer smoke test (NestJS ${{ matrix.nest }}, Node.js ${{ matrix.node }})
+    needs: pack
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The minimum Node.js versions with require(esm) support (needed for
+        # the ESM-only NestJS 12) and the current LTS
+        node: ['20.19.0', '22.12.0', '24']
+        nest: [11, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: nestjs-zod-tarball
+      - name: Run consumer smoke test
+        run: ./consumer-tests/run.sh nestjs-zod.tgz
+        env:
+          NEST_VERSION: ${{ matrix.nest }}

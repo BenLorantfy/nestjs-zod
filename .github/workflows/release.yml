@@ -12,56 +12,36 @@ on:
         pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
 
 permissions:
-  id-token: write  # Required for OIDC
   contents: read
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   publish-npm:
+    needs: tests
     runs-on: ubuntu-latest
+    # Only the publish job gets the OIDC token, not the tests that install
+    # third-party packages.
+    permissions:
+      contents: read
+      id-token: write  # Required for OIDC
     steps:
       - uses: actions/checkout@v4
+      # Uses the pnpm version from `packageManager` in package.json
       - name: Install pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
-      - name: Use Node.js 24
+      - name: Use Node.js from .nvmrc
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
           cache: 'pnpm'
       - run: pnpm install
-      - name: Build z
-        run: cd packages/z && pnpm build
-      - name: Test z
-        run: cd packages/z && pnpm test
-      - name: Test nestjs-zod
-        run: cd packages/nestjs-zod && pnpm test
       - name: Build nestjs-zod
         run: cd packages/nestjs-zod && pnpm build
-      - name: Build example-dual-zods app
-        run: cd packages/example-dual-zods && pnpm run build
-      - name: Test example-dual-zods app
-        run: cd packages/example-dual-zods && pnpm run test
-      - name: Build example app
-        run: cd packages/example && pnpm build
-      - name: Test example app
-        run: cd packages/example && pnpm test
-      - name: Cache Playwright Browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('packages/example-dual-zods/package.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
-      - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: cd packages/example-dual-zods && pnpm exec playwright install --with-deps
-      - name: Test example-dual-zods app swagger
-        run: |
-          cd packages/example-dual-zods && pnpm run start &
-          cd packages/example-dual-zods && pnpm run test:swagger
       - name: Extract version from release
         id: version-from-release
         if: github.event_name == 'release'

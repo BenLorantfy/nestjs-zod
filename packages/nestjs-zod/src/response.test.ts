@@ -438,3 +438,69 @@ describe('issue#398 - enforce `passthrough: true` when using `@Res`', () => {
     }).not.toThrow();
   });
 });
+
+describe('when @nestjs/swagger cannot be loaded', () => {
+  function loadZodResponseWithSwaggerError(error: Error) {
+    let isolatedZodResponse: typeof ZodResponse | undefined;
+    try {
+      jest.isolateModules(() => {
+        jest.doMock('@nestjs/swagger', () => {
+          throw error;
+        });
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        isolatedZodResponse = require('./response').ZodResponse;
+      });
+    } finally {
+      jest.dontMock('@nestjs/swagger');
+    }
+    return isolatedZodResponse!;
+  }
+
+  test('reports that @nestjs/swagger is not installed', () => {
+    const notFoundError = Object.assign(
+      new Error("Cannot find module '@nestjs/swagger'"),
+      { code: 'MODULE_NOT_FOUND' },
+    );
+    const IsolatedZodResponse = loadZodResponseWithSwaggerError(notFoundError);
+
+    expect(() =>
+      IsolatedZodResponse({ type: createZodDto(z.object({})) }),
+    ).toThrow(
+      '[nestjs-zod] ZodResponse requires @nestjs/swagger to be installed',
+    );
+  });
+
+  test('surfaces missing dependencies of @nestjs/swagger', () => {
+    const transitiveNotFoundError = Object.assign(
+      new Error(
+        "Cannot find package '@nestjs/mapped-types' imported from /app/node_modules/@nestjs/swagger/dist/index.js",
+      ),
+      { code: 'ERR_MODULE_NOT_FOUND' },
+    );
+    const IsolatedZodResponse = loadZodResponseWithSwaggerError(
+      transitiveNotFoundError,
+    );
+
+    expect(() =>
+      IsolatedZodResponse({ type: createZodDto(z.object({})) }),
+    ).toThrow(
+      "[nestjs-zod] ZodResponse requires @nestjs/swagger, but it could not be loaded: Cannot find package '@nestjs/mapped-types'",
+    );
+  });
+
+  test('surfaces other errors while loading @nestjs/swagger', () => {
+    const loadError = Object.assign(
+      new Error('require() of ES Module failed'),
+      {
+        code: 'ERR_REQUIRE_ASYNC_MODULE',
+      },
+    );
+    const IsolatedZodResponse = loadZodResponseWithSwaggerError(loadError);
+
+    expect(() =>
+      IsolatedZodResponse({ type: createZodDto(z.object({})) }),
+    ).toThrow(
+      '[nestjs-zod] ZodResponse requires @nestjs/swagger, but it could not be loaded: require() of ES Module failed',
+    );
+  });
+});
