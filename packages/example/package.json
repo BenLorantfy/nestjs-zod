@@ -42,7 +42,7 @@
     "@types/jest": "^29.5.14",
     "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.14.0",
