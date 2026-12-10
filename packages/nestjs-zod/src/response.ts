@@ -8,11 +8,41 @@ import { RequiredBy, UnknownSchema } from './types';
 import { ioSymbol } from './symbols';
 
 let ApiResponse: typeof import('@nestjs/swagger').ApiResponse | undefined;
+let swaggerLoadError: unknown;
 try {
+  // `@nestjs/swagger` is an optional peer dependency. Since v12 it is ESM-only
+  // and is loaded through require(esm) here.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   ApiResponse = require('@nestjs/swagger').ApiResponse;
-} catch {
-  // Do nothing
+} catch (error) {
+  // Only surfaced when `ZodResponse` is actually used, so that apps not using
+  // it keep working without `@nestjs/swagger`
+  swaggerLoadError = error;
+}
+
+function getSwaggerLoadErrorMessage() {
+  if (swaggerLoadError === undefined) {
+    return 'ZodResponse requires @nestjs/swagger to be installed';
+  }
+
+  const { code, message } = (swaggerLoadError ?? {}) as {
+    code?: unknown;
+    message?: unknown;
+  };
+  if (
+    (code === 'MODULE_NOT_FOUND' || code === 'ERR_MODULE_NOT_FOUND') &&
+    // Not a missing (transitive) dependency of @nestjs/swagger itself
+    typeof message === 'string' &&
+    message.includes("'@nestjs/swagger'")
+  ) {
+    return 'ZodResponse requires @nestjs/swagger to be installed';
+  }
+
+  return `ZodResponse requires @nestjs/swagger, but it could not be loaded: ${
+    swaggerLoadError instanceof Error
+      ? swaggerLoadError.message
+      : String(swaggerLoadError)
+  }`;
 }
 
 /**
@@ -158,7 +188,9 @@ export function ZodResponse<TSchema extends UnknownSchema>({
     'value'
   >,
 ) => void {
-  assert(ApiResponse, 'ZodResponse requires @nestjs/swagger to be installed');
+  if (!ApiResponse) {
+    assert(false, getSwaggerLoadErrorMessage());
+  }
 
   if (Array.isArray(type)) {
     assert(

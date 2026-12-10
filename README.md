@@ -204,6 +204,24 @@ Alternatively, you can follow the manual setup steps below
 
 Check out the [example app](./packages/example/) for a full example of how to integrate `nestjs-zod` in your nestjs application
 
+## Compatibility
+
+| `@nestjs/common` | `@nestjs/swagger` (optional) | `zod` |
+| --- | --- | --- |
+| `^10` | `^7.4.2`, `^8` | `^3.25.0`, `^4` |
+| `^11` | `^11` | `^3.25.0`, `^4` |
+| `^12` | `^12` | `^3.25.0`, `^4` |
+
+`nestjs-zod` is tested against NestJS 11 and 12.
+
+### NestJS 12
+
+NestJS 12 (and `@nestjs/swagger` 12) only ship as ES modules. `nestjs-zod` itself works in both CommonJS and ESM apps, but CommonJS apps load NestJS 12 through Node.js' `require(esm)` support. Upgrading to NestJS 12 requires no changes to how you use `nestjs-zod`, but keep the following in mind:
+
+- **Node.js**: use Node.js `^20.19.0` or `>=22.12.0` (the versions where `require(esm)` is available without a flag, also required by `@nestjs/swagger` 12)
+- **TypeScript (CommonJS apps)**: use `"module": "nodenext"` and `"moduleResolution": "nodenext"` (TypeScript >= 5.8). With `node16`, TypeScript reports `TS1479` for imports of the ESM-only NestJS packages
+- **Jest (CommonJS, e.g. `ts-jest`)**: Jest can only load NestJS 12 on Node.js >= 24.9 with a recent Jest 30 (tested with 30.5; 30.2 does not work) and the `--experimental-vm-modules` flag, e.g. `NODE_OPTIONS="$NODE_OPTIONS --experimental-vm-modules" jest`. Otherwise Jest fails with `Must use import to load ES Module`
+
 ## Documentation
 
 - [Request Validation](#request-validation)

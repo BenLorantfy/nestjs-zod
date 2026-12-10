@@ -2,5 +2,19 @@
     "name": "nestjs-zod-monorepo",
     "description": "All the NestJS + Zod utilities you need",
     "version": "0.0.1",
-    "private": true
+    "private": true,
+    "packageManager": "pnpm@10.28.0",
+    "engines": {
+        "node": ">=24.15.0"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "@parcel/watcher",
+            "@swc/core",
+            "esbuild"
+        ],
+        "ignoredBuiltDependencies": [
+            "@scarf/scarf"
+        ]
+    }
 }

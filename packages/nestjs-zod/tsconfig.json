@@ -20,10 +20,11 @@
     "target": "es6",
     "declaration": true,
     "declarationDir": "./dist",
-    "baseUrl": "./",
+    "rootDir": "./src",
     "outDir": "./dist",
-    "typeRoots": [
-      "./node_modules/@types"
+    "types": [
+      "node",
+      "jest"
     ],
     "emitDecoratorMetadata": true
   },

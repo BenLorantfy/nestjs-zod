@@ -9,3 +9,29 @@ updates:
       - dependency-type: development
     schedule:
       interval: "weekly"
+    groups:
+      # Update all NestJS packages together, so that @nestjs/* never ends up
+      # on mixed versions
+      nestjs:
+        patterns:
+          - "@nestjs/*"
+    ignore:
+      # Test-only aliases that pin older NestJS majors for the version matrix
+      # (see packages/nestjs-zod/jest.config.js): only allow minor/patch updates
+      - dependency-name: "@nestjs/*-v11"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@nestjs/swagger-v7"
+      - dependency-name: "zod-v4_0_0"
+      # zod >= 4.6 freezes its CommonJS exports, which breaks the jest.spyOn()
+      # based zod version emulation in packages/nestjs-zod/src/testUtils.ts
+      - dependency-name: "zod"
+        versions: [">=4.6.0"]
+      # TypeScript 7 is not supported by @nestjs/swagger 12, @nestjs/schematics
+      # 12, typescript-eslint and ts-jest yet
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # rollup 3+ changes the published CommonJS output of @nest-zod/z
+      - dependency-name: "rollup"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "rollup-plugin-dts"
+        update-types: ["version-update:semver-major"]

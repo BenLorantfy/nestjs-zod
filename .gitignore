@@ -2,3 +2,5 @@ node_modules
 .DS_Store
 playwright-report
 test-results
+# Packed nestjs-zod tarball for consumer-tests/run.sh
+nestjs-zod.tgz
