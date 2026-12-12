@@ -93,17 +93,19 @@ export function cleanupOpenApiDoc(
   }
 
   const paths = deepClone(doc.paths);
-  for (const { get, patch, post, delete: del, put, head } of Object.values(
-    paths,
-  )) {
-    for (const methodObject of Object.values({
+  for (const path of Object.values(paths)) {
+    const {
       get,
       patch,
       post,
-      del,
+      delete: del,
       put,
       head,
-    })) {
+      query,
+    } = path as typeof path & {
+      query?: OperationsObject;
+    };
+    for (const methodObject of [get, patch, post, del, put, head, query]) {
       fixRefsInBodies({ methodObject, renames });
 
       for (let i = 0; i < (methodObject?.parameters || []).length; i++) {
