@@ -1190,6 +1190,66 @@ testMany(
 );
 
 testMany(
+  'named schemas in HTTP QUERY operations',
+  async ({ z }) => {
+    class IdsDto extends createZodDto(
+      z
+        .object({
+          ids: z.array(z.string()),
+        })
+        .meta({ id: 'Ids' }),
+    ) {}
+
+    @Controller()
+    class ThingsController {
+      @Post()
+      @ApiOkResponse({ type: IdsDto })
+      findThings(@Body() _body: IdsDto) {
+        return {};
+      }
+    }
+
+    const app = await createApp(ThingsController);
+    const doc = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().build(),
+    );
+    const pathItem = doc.paths['/'];
+    if (!pathItem?.post) {
+      throw new Error('Expected Swagger to generate a POST operation');
+    }
+    Object.assign(pathItem, { query: pathItem.post });
+    delete pathItem.post;
+
+    const cleanedDoc = cleanupOpenApiDoc(doc);
+
+    expect(
+      get(
+        cleanedDoc,
+        'paths./.query.requestBody.content.application/json.schema.$ref',
+      ),
+    ).toEqual('#/components/schemas/Ids');
+    expect(
+      get(
+        cleanedDoc,
+        'paths./.query.responses.200.content.application/json.schema.$ref',
+      ),
+    ).toEqual('#/components/schemas/Ids');
+    expect(get(cleanedDoc, 'components.schemas.Ids')).toEqual({
+      properties: {
+        ids: {
+          items: { type: 'string' },
+          type: 'array',
+        },
+      },
+      required: ['ids'],
+      type: 'object',
+    });
+  },
+  ['4.0.0', 'latest'],
+);
+
+testMany(
   'with nested named schema',
   async ({ z }) => {
     const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
