@@ -20,7 +20,6 @@ import {
 import z from 'zod/v4';
 import { createZodDto } from '../dto';
 import { SwaggerModule } from '@nestjs/swagger';
-import { SwaggerModule as SwaggerModuleV7 } from '@nestjs/swagger-v7';
 import { cleanupOpenApiDoc } from '../cleanupOpenApiDoc';
 import get from 'lodash/get';
 import { PREFIX } from '../const';
@@ -33,6 +32,21 @@ import { Spectral } from '@stoplight/spectral-core';
 import { oas } from '@stoplight/spectral-rulesets';
 import express from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
+
+// `@nestjs/swagger` v7 (installed as `@nestjs/swagger-v7`) is CommonJS and
+// deep-imports `@nestjs/common/*` subpaths that no longer exist in the
+// ESM-only `@nestjs/common` v12, so it can only be loaded when the suite runs
+// against NestJS 11 (`NEST_VERSION=11`, see jest.config.js). It is loaded
+// lazily so that a NestJS 12 run doesn't crash the whole file.
+const nestMajorVersion = Number(
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@nestjs/common/package.json').version.split('.')[0],
+);
+const SwaggerModuleV7: typeof SwaggerModule | undefined =
+  nestMajorVersion < 12
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('@nestjs/swagger-v7').SwaggerModule
+    : undefined;
 
 beforeEach(() => {
   z.globalRegistry.clear();
@@ -3629,47 +3643,53 @@ describe('issue#368', () => {
   );
 });
 
-describe('issue#371 - optional object properties in @nestjs/swagger version 7', () => {
-  testMany(
-    'does not include optional object as a required field',
-    async ({ z }) => {
-      class BodyDto extends createZodDto(
-        z.object({
-          name: z.string(),
-          filter: z
-            .object({
-              age: z.number(),
-            })
-            .optional(),
-        }),
-      ) {}
+// Only runs against NestJS 11, see `SwaggerModuleV7` above
+(SwaggerModuleV7 ? describe : describe.skip)(
+  'issue#371 - optional object properties in @nestjs/swagger version 7',
+  () => {
+    testMany(
+      'does not include optional object as a required field',
+      async ({ z }) => {
+        class BodyDto extends createZodDto(
+          z.object({
+            name: z.string(),
+            filter: z
+              .object({
+                age: z.number(),
+              })
+              .optional(),
+          }),
+        ) {}
 
-      @Controller()
-      class TestController {
-        constructor() {}
+        @Controller()
+        class TestController {
+          constructor() {}
 
-        @Post()
-        create(@Body() _body: BodyDto) {
-          return {};
+          @Post()
+          create(@Body() _body: BodyDto) {
+            return {};
+          }
         }
-      }
 
-      const doc = await getSwaggerDoc(TestController, {
-        swaggerVersion: '7',
-      });
+        const doc = await getSwaggerDoc(TestController, {
+          swaggerVersion: '7',
+        });
 
-      expect(get(doc, 'components.schemas.BodyDto.required')).toEqual(['name']);
-      expect(
-        get(doc, 'components.schemas.BodyDto.properties.filter'),
-      ).not.toHaveProperty('selfRequired');
-      expect(JSON.stringify(doc)).not.toContain(PREFIX);
+        expect(get(doc, 'components.schemas.BodyDto.required')).toEqual([
+          'name',
+        ]);
+        expect(
+          get(doc, 'components.schemas.BodyDto.properties.filter'),
+        ).not.toHaveProperty('selfRequired');
+        expect(JSON.stringify(doc)).not.toContain(PREFIX);
 
-      expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
-      expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
-    },
-    ['4.0.0', 'latest'],
-  );
-});
+        expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+        expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+      },
+      ['4.0.0', 'latest'],
+    );
+  },
+);
 
 async function createApp(controllerClass: Type<unknown>) {
   @Module({
@@ -3700,11 +3720,14 @@ async function getSwaggerDoc(
 ) {
   const app = await createApp(controllerClass);
 
+  if (swaggerVersion === '7' && !SwaggerModuleV7) {
+    throw new Error('@nestjs/swagger v7 can only be used with NestJS < 12');
+  }
+
   const doc = (
-    swaggerVersion === '7' ? SwaggerModuleV7 : SwaggerModule
+    swaggerVersion === '7' ? SwaggerModuleV7! : SwaggerModule
   ).createDocument(app, new DocumentBuilder().build());
   if (cleanUp) {
-    // @ts-expect-error - FIXME
     return cleanupOpenApiDoc(doc, { version });
   } else {
     return doc;

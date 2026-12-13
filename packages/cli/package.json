@@ -11,6 +11,6 @@
     },
     "dependencies": {
         "enquirer": "^2.4.1",
-        "jscodeshift": "^17.3.0"
+        "jscodeshift": "^17.4.1"
     }
 }
