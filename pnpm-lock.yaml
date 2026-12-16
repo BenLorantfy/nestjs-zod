@@ -58,8 +58,8 @@ importers:
         specifier: ^11.0.24
         version: 11.0.24(@swc/cli@0.8.2(@swc/core@1.15.47)(supports-color@8.1.1))(@swc/core@1.15.47)(@types/node@26.6.11)(esbuild@0.28.2)(prettier@3.10.2)(uglify-js@3.19.3)
       '@nestjs/schematics':
-        specifier: ^12.0.16
-        version: 12.0.16(prettier@3.10.2)(typescript@5.9.3)
+        specifier: ^12.0.17
+        version: 12.0.17(prettier@3.10.2)(typescript@5.9.3)
       '@nestjs/testing':
         specifier: ^11.1.28
         version: 11.1.28(@nestjs/common@11.1.5(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.1.5)(@nestjs/platform-express@11.1.5)
@@ -155,8 +155,8 @@ importers:
         specifier: ^11.0.24
         version: 11.0.24(@swc/cli@0.8.2(@swc/core@1.15.47)(supports-color@8.1.1))(@swc/core@1.15.47)(@types/node@26.6.11)(esbuild@0.28.2)(prettier@3.10.2)(uglify-js@3.19.3)
       '@nestjs/schematics':
-        specifier: ^12.0.16
-        version: 12.0.16(prettier@3.10.2)(typescript@5.9.3)
+        specifier: ^12.0.17
+        version: 12.0.17(prettier@3.10.2)(typescript@5.9.3)
       '@nestjs/testing':
         specifier: ^11.1.28
         version: 11.1.28(@nestjs/common@11.1.5(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.1.5)(@nestjs/platform-express@11.1.5)
@@ -258,8 +258,8 @@ importers:
         specifier: ^11.0.24
         version: 11.0.24(@swc/cli@0.8.2(@swc/core@1.15.47)(supports-color@8.1.1))(@swc/core@1.15.47)(@types/node@26.6.11)(esbuild@0.28.2)(prettier@3.10.2)(uglify-js@3.19.3)
       '@nestjs/schematics':
-        specifier: ^12.0.16
-        version: 12.0.16(prettier@3.10.2)(typescript@5.9.3)
+        specifier: ^12.0.17
+        version: 12.0.17(prettier@3.10.2)(typescript@5.9.3)
       '@nestjs/testing':
         specifier: ^11.1.28
         version: 11.1.28(@nestjs/common@11.1.5(class-transformer@0.5.1)(class-validator@0.14.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.1.5)(@nestjs/platform-express@11.1.5)
@@ -2160,8 +2160,8 @@ packages:
       prettier:
         optional: true
 
-  '@nestjs/schematics@12.0.16':
-    resolution: {integrity: sha512-7K+8NlvmXVd/x0nY4h7myrJdl4C31x58xAsHELYXEIc6AJqiL+FOj+MgyCvZm8CcfD6uoI1wRXI0w0xdW4rUHA==}
+  '@nestjs/schematics@12.0.17':
+    resolution: {integrity: sha512-gvYhkBjfK9NfDneVQkEpbne+z7Tq2A4/dwpTBdfYfjxSS/gV6w8DoMx2roYv9Ig5Dr3WWW9RXXE5SXTNDV+TZw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       prettier: ^3.0.0
@@ -8494,7 +8494,7 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@nestjs/schematics@12.0.16(prettier@3.10.2)(typescript@5.9.3)':
+  '@nestjs/schematics@12.0.17(prettier@3.10.2)(typescript@5.9.3)':
     dependencies:
       '@angular-devkit/core': 22.2.7
       '@angular-devkit/schematics': 22.2.7
