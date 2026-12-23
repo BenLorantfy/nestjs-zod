@@ -37,7 +37,7 @@
     "@nestjs/testing": "^11.1.28",
     "@playwright/test": "^1.65.2",
     "@swc/cli": "^0.8.2",
-    "@swc/core": "^1.15.47",
+    "@swc/core": "^1.16.32",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.14",
     "@types/node": "^26.6.11",
