@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
-    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/schematics": "^12.1.0",
     "@nestjs/testing": "^11.1.28",
     "@playwright/test": "^1.65.2",
     "@types/express": "^5.0.6",
