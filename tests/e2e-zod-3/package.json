@@ -25,7 +25,7 @@
     "@golevelup/ts-jest": "^3.0.0",
     "@nest-zod/eslint-plugin": "workspace:*",
     "@nestjs/swagger-v7": "npm:@nestjs/swagger@7.4.2",
-    "@nestjs/testing": "^11.1.28",
+    "@nestjs/testing": "^12.7.6",
     "@stoplight/spectral-core": "^1.24.1",
     "@stoplight/spectral-rulesets": "^1.23.1",
     "@types/express": "^5.0.6",
