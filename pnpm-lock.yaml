@@ -81,7 +81,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@nestjs/cli':
         specifier: ^12.0.15
-        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       '@nestjs/schematics':
         specifier: ^12.0.17
         version: 12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@5.9.3)
@@ -137,8 +137,8 @@ importers:
         specifier: ^29.4.15
         version: 29.4.15(@babel/core@7.28.5(supports-color@8.1.1))(@jest/transform@29.7.0(supports-color@8.1.1))(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.28.5(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@29.7.0)(jest@29.7.0(@types/node@26.6.11)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.32)(@types/node@26.6.11)(typescript@5.9.3)))(typescript@5.9.3)
       ts-loader:
-        specifier: ^9.6.2
-        version: 9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        specifier: ^10.0.0
+        version: 10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@swc/core@1.16.32)(@types/node@26.6.11)(typescript@5.9.3)
@@ -178,7 +178,7 @@ importers:
     devDependencies:
       '@nestjs/cli':
         specifier: ^12.0.15
-        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       '@nestjs/schematics':
         specifier: ^12.0.17
         version: 12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@5.9.3)
@@ -231,8 +231,8 @@ importers:
         specifier: ^29.4.15
         version: 29.4.15(@babel/core@7.28.5(supports-color@8.1.1))(@jest/transform@29.7.0(supports-color@8.1.1))(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.28.5(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jest-util@29.7.0)(jest@29.7.0(@types/node@26.6.11)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.32)(@types/node@26.6.11)(typescript@5.9.3)))(typescript@5.9.3)
       ts-loader:
-        specifier: ^9.6.2
-        version: 9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        specifier: ^10.0.0
+        version: 10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       ts-node:
         specifier: ^10.9.1
         version: 10.9.2(@swc/core@1.16.32)(@types/node@26.6.11)(typescript@5.9.3)
@@ -281,7 +281,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@nestjs/cli':
         specifier: ^12.0.15
-        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       '@nestjs/schematics':
         specifier: ^12.0.17
         version: 12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@5.9.3)
@@ -328,8 +328,8 @@ importers:
         specifier: ^7.3.2
         version: 7.3.2(supports-color@8.1.1)
       ts-loader:
-        specifier: ^9.6.2
-        version: 9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+        specifier: ^10.0.0
+        version: 10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@swc/core@1.16.32)(@types/node@26.6.11)(typescript@5.9.3)
@@ -6363,12 +6363,12 @@ packages:
       jest-util:
         optional: true
 
-  ts-loader@9.6.2:
-    resolution: {integrity: sha512-R4iuczmtgxvtuI556s+hTZ6/7Ee03VCAk/l/M8LY1OAsUgB7YydsCxkgq9D9pKRaD7GJqUi2u8fp9zZP/ufjKA==}
-    engines: {node: '>=12.0.0'}
+  ts-loader@10.0.0:
+    resolution: {integrity: sha512-yXNA40inaJeU0SIq6/DtbLjNCCAPuPUXXMib0+BoUTKA/i7Nmv+TqNC2ZeJBqxa5Caz/QVhulbt2aHN4BF9hJQ==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       loader-utils: '*'
-      typescript: '*'
+      typescript: '>=7.1.2 || >=7.2.0-0'
       webpack: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       loader-utils:
@@ -8609,7 +8609,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@nestjs/cli@12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))':
+  '@nestjs/cli@12.0.15(@swc/cli@0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.32)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(prettier@3.10.2)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))':
     dependencies:
       '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
@@ -8630,7 +8630,7 @@ snapshots:
       '@swc/cli': 0.8.2(@swc/core@1.16.32)(chokidar@5.0.0)(supports-color@8.1.1)
       '@swc/core': 1.16.32
       fork-ts-checker-webpack-plugin: 9.1.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
-      ts-loader: 9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
+      ts-loader: 10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3))
       tsconfig-paths-webpack-plugin: 4.2.0
       webpack: 5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)
       webpack-node-externals: 3.0.0
@@ -13276,11 +13276,11 @@ snapshots:
       esbuild: 0.28.2
       jest-util: 29.7.0
 
-  ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)):
+  ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)):
     dependencies:
-      chalk: 4.1.2
-      picomatch: 4.0.4
-      source-map: 0.7.6
+      picocolors: 1.1.1
+      picomatch: 4.0.7
+      source-map: 0.8.0
       typescript: 5.9.3
       webpack: 5.106.2(@swc/core@1.16.32)(esbuild@0.28.2)(uglify-js@3.19.3)
 
