@@ -3,7 +3,8 @@ import { parseBlocks } from './parse-blocks';
 
 /**
  * A test, together with the `// sync-tests:copy-to ...` tag that says which other versions
- * of zod it should be copied to
+ * of zod it should be copied to. A `describe` with a tag is also treated as a
+ * single test, since everything inside it is copied.
  */
 interface TestNode {
   kind: 'test';
@@ -70,6 +71,7 @@ export function parseTests(text: string): ParsedTests {
   );
   const tags: Tag[] = [];
   const problems: Problem[] = [];
+  const taggedDescribes: { start: number; end: number }[] = [];
 
   function parseStatement(statement: ts.Statement): Node {
     const start = statement.getStart(sourceFile);
@@ -96,7 +98,7 @@ export function parseTests(text: string): ParsedTests {
       const tag = parseTag(comments[comments.length - 1], start);
       if (!tag) {
         problems.push({
-          message: `${describeTest(call)} needs a tag directly above it that says which other versions of zod it runs on, e.g. \`// sync-tests:copy-to 4.0.0\`, or \`// sync-tests:copy-to none\``,
+          message: `${describeTest(call)} needs a tag directly above it, or above the \`describe\` around it, that says which other versions of zod it runs on, e.g. \`// sync-tests:copy-to 4.0.0\`, or \`// sync-tests:copy-to none\``,
           start,
           end: call.expression.getEnd(),
         });
@@ -105,6 +107,12 @@ export function parseTests(text: string): ParsedTests {
     }
 
     if (call && calleeName === 'describe') {
+      const tag = parseTag(comments[comments.length - 1], start);
+      if (tag) {
+        taggedDescribes.push({ start, end });
+        return { kind: 'test', tag, ...base };
+      }
+
       const callback = call.arguments[call.arguments.length - 1];
       if (
         callback &&
@@ -196,7 +204,11 @@ export function parseTests(text: string): ParsedTests {
     const start = end - match[1].length;
     if (!isInBlock(start) && !tags.some((tag) => tag.start === start)) {
       problems.push({
-        message: 'This tag is not directly above a test',
+        message: taggedDescribes.some(
+          (describe) => describe.start < start && start < describe.end,
+        )
+          ? 'The `describe` around this tag already has a tag, which applies to everything inside it. Remove one of them'
+          : 'This tag is not directly above a test or `describe`',
         start,
         end,
       });

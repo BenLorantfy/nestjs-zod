@@ -2,5 +2,8 @@
     "name": "nestjs-zod-monorepo",
     "description": "All the NestJS + Zod utilities you need",
     "version": "0.0.1",
-    "private": true
+    "private": true,
+    "scripts": {
+        "sync-tests": "pnpm --filter './tests/*-nest-12' lint:fix && pnpm --filter './tests/*-nest-11' --filter './tests/*-nest-10' lint:fix"
+    }
 }

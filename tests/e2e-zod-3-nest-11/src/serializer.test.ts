@@ -1,0 +1,174 @@
+// This file is copied from `e2e-zod-3-nest-12`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-3-nest-12/src/serializer.test.ts
+import { CallHandler, Controller, ExecutionContext, Get } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import {
+  createZodDto,
+  ZodSerializationException,
+  ZodSerializerDto,
+  ZodSerializerInterceptor,
+} from 'nestjs-zod';
+import { lastValueFrom, of } from 'rxjs';
+import request from 'supertest';
+import { z } from 'zod';
+import { setupApp } from './helpers';
+
+test('interceptor should strip out password', async () => {
+  const UserSchema = z.object({
+    username: z.string(),
+  });
+
+  class UserDto extends createZodDto(UserSchema) {}
+
+  const testUser = {
+    username: 'test',
+    password: 'test',
+  };
+
+  const context = {
+    getHandler: () => undefined,
+    getClass: () => undefined,
+  } as unknown as ExecutionContext;
+
+  const handler: CallHandler = {
+    handle: () => of(testUser),
+  };
+
+  const reflector = {
+    getAllAndOverride: () => UserDto,
+  } as unknown as Reflector;
+
+  const interceptor = new ZodSerializerInterceptor(reflector);
+
+  const userObservable = interceptor.intercept(context, handler);
+  const user = (await lastValueFrom(userObservable)) as typeof testUser;
+
+  expect(user.password).toBe(undefined);
+  expect(user.username).toBe('test');
+});
+
+test('wrong response shape should throw ZodSerializationException', async () => {
+  const UserSchema = z.object({
+    username: z.string(),
+  });
+
+  class UserDto extends createZodDto(UserSchema) {}
+
+  const context = {
+    getHandler: () => undefined,
+    getClass: () => undefined,
+  } as unknown as ExecutionContext;
+
+  const handler: CallHandler = {
+    handle: () => of({ user: 'test' }),
+  };
+
+  const reflector = {
+    getAllAndOverride: () => UserDto,
+  } as unknown as Reflector;
+
+  const interceptor = new ZodSerializerInterceptor(reflector);
+
+  const userObservable = interceptor.intercept(context, handler);
+  await expect(lastValueFrom(userObservable)).rejects.toBeInstanceOf(
+    ZodSerializationException,
+  );
+});
+
+test('should throw an error if the response is invalid', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      id: z.string(),
+    }),
+  ) {}
+
+  @Controller('books')
+  class BookController {
+    constructor() {}
+
+    @Get()
+    @ZodSerializerDto(BookDto)
+    getBook() {
+      return {};
+    }
+  }
+
+  const { app } = await setupApp(BookController);
+
+  await request(app.getHttpServer())
+    .get('/books')
+    .expect(500)
+    .expect((res) => {
+      expect(res.body).toEqual({
+        message: 'Internal Server Error',
+        statusCode: 500,
+      });
+    });
+});
+
+test('should throw an error if the response is invalid when using arrays', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      id: z.string(),
+    }),
+  ) {}
+
+  @Controller('books')
+  class BookController {
+    constructor() {}
+
+    @Get()
+    @ZodSerializerDto(BookDto)
+    getBook() {
+      return [];
+    }
+  }
+
+  const { app } = await setupApp(BookController);
+
+  await request(app.getHttpServer())
+    .get('/books')
+    .expect(500)
+    .expect((res) => {
+      expect(res.body).toEqual({
+        message: 'Internal Server Error',
+        statusCode: 500,
+      });
+    });
+});
+
+test('should properly serialize when using array syntax', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      id: z.string().default('new-book'),
+    }),
+  ) {}
+
+  @Controller('books')
+  class BookController {
+    constructor() {}
+
+    @Get()
+    @ZodSerializerDto([BookDto])
+    getBook() {
+      return [{}, {}];
+    }
+  }
+
+  const { app } = await setupApp(BookController);
+
+  await request(app.getHttpServer())
+    .get('/books')
+    .expect(200)
+    .expect((res) => {
+      expect(res.body).toEqual([
+        {
+          id: 'new-book',
+        },
+        {
+          id: 'new-book',
+        },
+      ]);
+    });
+});
+// sync-tests:end
