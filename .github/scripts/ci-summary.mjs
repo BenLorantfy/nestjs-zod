@@ -28,11 +28,11 @@ if (e2e.length) {
   lines.push(
     '### E2E',
     '',
-    row(['zod \\ NestJS', ...nestVersions]),
+    row(['', ...nestVersions.map((nest) => `nest ${nest}`)]),
     row(['---', ...nestVersions.map(() => '---')]),
     ...zodVersions.map((zod) =>
       row([
-        zod,
+        `zod ${zod}`,
         ...nestVersions.map((nest) => {
           const job = e2e.find((job) => job.zod === zod && job.nest === nest);
           return job ? link(job, icon(job)) : '';

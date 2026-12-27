@@ -26,12 +26,9 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-        continue-on-error: true
         with:
           sparse-checkout: .github/scripts
       - name: Summarize the results
-        # A problem with the summary shouldn't fail CI
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

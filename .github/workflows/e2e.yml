@@ -24,7 +24,9 @@ jobs:
       - name: Build nestjs-zod
         run: cd packages/nestjs-zod && pnpm build
       - name: Test
-        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm test
+        # Hiding GITHUB_STEP_SUMMARY stops Vitest from writing a summary for
+        # each job. `check-results` writes one summary for all of them.
+        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && GITHUB_STEP_SUMMARY= pnpm test
       - name: Check formatting
         run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run format:check
       - name: Lint
