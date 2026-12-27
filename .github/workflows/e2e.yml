@@ -16,7 +16,6 @@ jobs:
       fail-fast: false
       matrix:
         zod: ['3', '4.0.0', 'latest']
-        # NestJS 10 only tests version 7 of @nestjs/swagger
         nest: ['10', '11', '12']
     steps:
       - uses: actions/checkout@v4
