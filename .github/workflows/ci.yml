@@ -24,6 +24,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +35,16 @@ jobs:
         run: |
           set -o pipefail
           gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100" \
-            --jq '.jobs[]' | node .github/scripts/ci-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+            --jq '.jobs[]' | node .github/scripts/ci-summary.mjs > "$RUNNER_TEMP/ci-summary.md"
+          cat "$RUNNER_TEMP/ci-summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Add the summary to the PR description
+        # Pull requests from forks can't be edited by this workflow
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/update-pr-description.mjs "$RUNNER_TEMP/ci-summary.md"
       - name: Check that every job passed
         run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
 
