@@ -1,2 +1,10 @@
 packages:
   - 'packages/*'
+  - 'tests/*'
+  - 'internal/*'
+
+# The packages in `tests` each get their own copy of `nestjs-zod`, so that it
+# loads the zod version they have installed. This refreshes those copies
+# whenever `nestjs-zod` is built.
+syncInjectedDepsAfterScripts:
+  - build

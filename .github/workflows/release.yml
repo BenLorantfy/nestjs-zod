@@ -12,18 +12,28 @@ on:
         pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
 
 permissions:
-  id-token: write  # Required for OIDC
   contents: read
 
 jobs:
+  packages:
+    uses: ./.github/workflows/packages.yml
+  internal:
+    uses: ./.github/workflows/internal.yml
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+
   publish-npm:
+    needs: [packages, internal, e2e]
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # Required for OIDC
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -31,37 +41,8 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: 'pnpm'
       - run: pnpm install
-      - name: Build z
-        run: cd packages/z && pnpm build
-      - name: Test z
-        run: cd packages/z && pnpm test
-      - name: Test nestjs-zod
-        run: cd packages/nestjs-zod && pnpm test
       - name: Build nestjs-zod
         run: cd packages/nestjs-zod && pnpm build
-      - name: Build example-dual-zods app
-        run: cd packages/example-dual-zods && pnpm run build
-      - name: Test example-dual-zods app
-        run: cd packages/example-dual-zods && pnpm run test
-      - name: Build example app
-        run: cd packages/example && pnpm build
-      - name: Test example app
-        run: cd packages/example && pnpm test
-      - name: Cache Playwright Browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('packages/example-dual-zods/package.json') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
-      - name: Install Playwright Browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: cd packages/example-dual-zods && pnpm exec playwright install --with-deps
-      - name: Test example-dual-zods app swagger
-        run: |
-          cd packages/example-dual-zods && pnpm run start &
-          cd packages/example-dual-zods && pnpm run test:swagger
       - name: Extract version from release
         id: version-from-release
         if: github.event_name == 'release'

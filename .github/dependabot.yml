@@ -7,5 +7,12 @@ updates:
     directory: "/"
     allow:
       - dependency-type: development
+    ignore:
+      # The packages in `tests` are pinned to specific versions of zod
+      - dependency-name: "zod"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
     schedule:
       interval: "weekly"
