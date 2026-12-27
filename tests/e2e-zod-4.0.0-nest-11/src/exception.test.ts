@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-4.0.0-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-4.0.0-nest-12/src/exception.test.ts
+// This file is copied from `e2e-zod-4.0.0-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-4.0.0-nest-latest/src/exception.test.ts
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 import { ZodValidationException } from 'nestjs-zod';
 import { z } from 'zod';

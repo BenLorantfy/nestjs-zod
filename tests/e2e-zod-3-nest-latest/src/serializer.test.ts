@@ -8,11 +8,11 @@ import {
 } from 'nestjs-zod';
 import { lastValueFrom, of } from 'rxjs';
 import request from 'supertest';
-import { z } from 'zod/mini';
+import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/serializer.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/serializer.test.ts version=3
 test('interceptor should strip out password', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -134,6 +134,41 @@ test('should throw an error if the response is invalid when using arrays', async
         message: 'Internal Server Error',
         statusCode: 500,
       });
+    });
+});
+
+test('should properly serialize when using array syntax', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      id: z.string().default('new-book'),
+    }),
+  ) {}
+
+  @Controller('books')
+  class BookController {
+    constructor() {}
+
+    @Get()
+    @ZodSerializerDto([BookDto])
+    getBook() {
+      return [{}, {}];
+    }
+  }
+
+  const { app } = await setupApp(BookController);
+
+  await request(app.getHttpServer())
+    .get('/books')
+    .expect(200)
+    .expect((res) => {
+      expect(res.body).toEqual([
+        {
+          id: 'new-book',
+        },
+        {
+          id: 'new-book',
+        },
+      ]);
     });
 });
 // sync-tests:end

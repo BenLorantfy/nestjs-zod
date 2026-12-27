@@ -38,10 +38,10 @@ nestjs-zod/
 │   ├── nestjs-zod/         # The main package
 │   └── z/                  # Deprecated, should not need any changes
 ├── tests/                  # Tests nestjs-zod against real versions of zod and NestJS
-│   ├── e2e-zod-3-nest-{11,12}/       # zod 3
-│   ├── e2e-zod-4.0.0-nest-{11,12}/   # Oldest zod 4, and its zod/mini
-│   ├── e2e-zod-latest-nest-{11,12}/  # Latest zod, and its zod/mini
-│   └── e2e-zod-*-nest-10/            # Only test version 7 of @nestjs/swagger
+│   ├── e2e-zod-3-nest-{11,latest}/       # zod 3
+│   ├── e2e-zod-4.0.0-nest-{11,latest}/   # Oldest zod 4, and its zod/mini
+│   ├── e2e-zod-latest-nest-{11,latest}/  # Latest zod, and its zod/mini
+│   └── e2e-zod-*-nest-10/                # Only test version 7 of @nestjs/swagger
 └── internal/               # Tools that are only used in this repo
     └── eslint-plugin/      # Lint rules that copy tests between the packages in tests
 ```
@@ -52,15 +52,15 @@ Please write tests for any PR you create
 
 Tests that use `nestjs-zod` in an app, or that should run on several versions of zod or NestJS, live in the `tests` directory. There is one package for each combination of:
 - zod: `latest`, `4.0.0` (the oldest version of zod 4) and `3`. The first two also test `zod/mini`
-- NestJS: `12`, `11` and `10`. The packages for `10` only have a test for version 7 of `@nestjs/swagger`
+- NestJS: `latest`, `11` and `10`. The packages for `10` only have a test for version 7 of `@nestjs/swagger`
 
-Tests are written in `e2e-zod-latest-nest-12`, and copied to the other packages by our ESLint plugin.
+Tests are written in `e2e-zod-latest-nest-latest`, and copied to the other packages by our ESLint plugin.
 
 Unit tests for internal functions live next to the code in `packages/nestjs-zod/src`.
 
 #### Adding a test
 
-1. Add the test to `tests/e2e-zod-latest-nest-12/src`, with a comment directly above it that lists the other versions it should run on (`3`, `4.0.0`, `4.0.0/mini`, and `mini` for the latest `zod/mini`), or `none`:
+1. Add the test to `tests/e2e-zod-latest-nest-latest/src`, with a comment directly above it that lists the other versions it should run on (`3`, `4.0.0`, `4.0.0/mini`, and `mini` for the latest `zod/mini`), or `none`:
 
     ```ts
     // sync-tests:copy-to 3, 4.0.0
@@ -75,9 +75,9 @@ If you add a new file, linting tells you which copies to create, and `pnpm -w sy
 
 Don't edit anything between `// sync-tests:start` and `// sync-tests:end`, since it is overwritten by the next `pnpm -w sync-tests`. Linting fails if they are out of date.
 
-If a test only works on `zod/mini`, write it in a `*.mini.test.ts` file in `tests/e2e-zod-latest-nest-12/src`, above `// sync-tests:start`, and tag it with `4.0.0/mini` or `none`.
+If a test only works on `zod/mini`, write it in a `*.mini.test.ts` file in `tests/e2e-zod-latest-nest-latest/src`, above `// sync-tests:start`, and tag it with `4.0.0/mini` or `none`.
 
-If a test only works on an older version of zod, write it directly in that version's NestJS 12 package, above `// sync-tests:start`. It doesn't need a tag.
+If a test only works on an older version of zod, write it directly in that version's `nest-latest` package, above `// sync-tests:start`. It doesn't need a tag.
 
 If a test only works on an older version of NestJS, write it in a separate file in that version's `e2e-zod-latest` package, like `swagger-7.test.ts` in `e2e-zod-latest-nest-10`, and tag it with the other versions of zod it should run on.
 

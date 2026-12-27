@@ -6,8 +6,8 @@ import request from 'supertest';
 import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/response.test.ts version=4.0.0
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/response.test.ts version=4.0.0
 test('serializes the return value and sets the openapi doc', async () => {
   class BookDto extends createZodDto(
     z.object({

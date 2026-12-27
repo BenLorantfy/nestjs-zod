@@ -7,11 +7,11 @@ import {
   ZodValidationPipe,
 } from 'nestjs-zod';
 import request from 'supertest';
-import { z } from 'zod/mini';
+import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/pipe.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/pipe.test.ts version=3
 test('should use manually passed Schema / DTO for validation', async () => {
   const UserSchema = z.object({
     username: z.string(),

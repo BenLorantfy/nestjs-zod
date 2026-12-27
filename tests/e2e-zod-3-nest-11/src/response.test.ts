@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-3-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-3-nest-12/src/response.test.ts
+// This file is copied from `e2e-zod-3-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-3-nest-latest/src/response.test.ts
 import { Controller, Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';

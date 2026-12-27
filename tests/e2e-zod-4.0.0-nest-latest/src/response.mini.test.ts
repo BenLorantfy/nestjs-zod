@@ -6,8 +6,8 @@ import request from 'supertest';
 import { z } from 'zod/mini';
 import { setupApp } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/response.mini.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/response.mini.test.ts version=4.0.0/mini
 test('throws error if trying to use array syntax with version of zod that does not support it', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -38,8 +38,8 @@ test('throws error if trying to use array syntax with version of zod that does n
 });
 // sync-tests:end
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/response.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/response.test.ts version=4.0.0/mini
 test('allows setting status code and description', async () => {
   class BookDto extends createZodDto(
     z.object({

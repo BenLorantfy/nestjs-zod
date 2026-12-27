@@ -4,8 +4,8 @@ import { z } from 'zod/mini';
 
 type Source = 'body' | 'query' | 'params';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/guard.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/guard.test.ts version=4.0.0/mini
 test('should work with any source and with Schema or DTO', async () => {
   const UserSchema = z.object({
     username: z.string(),

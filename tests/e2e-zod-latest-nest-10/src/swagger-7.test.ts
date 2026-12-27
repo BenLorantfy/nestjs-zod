@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
 
 // This is the only test that runs on NestJS 10, with version 7 of
-// `@nestjs/swagger`. The other tests run on NestJS 11 and 12.
+// `@nestjs/swagger`. The other tests run on newer versions.
 // sync-tests:copy-to 3, 4.0.0
 describe('issue#371 - optional object properties in @nestjs/swagger version 7', () => {
   test('does not include optional object as a required field', async () => {

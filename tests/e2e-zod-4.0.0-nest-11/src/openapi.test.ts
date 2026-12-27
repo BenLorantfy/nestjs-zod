@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-4.0.0-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-4.0.0-nest-12/src/openapi.test.ts
+// This file is copied from `e2e-zod-4.0.0-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-4.0.0-nest-latest/src/openapi.test.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import {

@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-3-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-3-nest-12/src/openapi.test.ts
+// This file is copied from `e2e-zod-3-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-3-nest-latest/src/openapi.test.ts
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import get from 'lodash/get';

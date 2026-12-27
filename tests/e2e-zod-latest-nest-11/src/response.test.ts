@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-latest-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/response.test.ts
+// This file is copied from `e2e-zod-latest-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/response.test.ts
 import { Body, Controller, Get, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import get from 'lodash/get';

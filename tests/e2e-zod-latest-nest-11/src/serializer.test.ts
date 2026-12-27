@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-latest-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/serializer.test.ts
+// This file is copied from `e2e-zod-latest-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/serializer.test.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CallHandler, Controller, ExecutionContext, Get } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';

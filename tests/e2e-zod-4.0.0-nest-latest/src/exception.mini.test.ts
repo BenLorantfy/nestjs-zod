@@ -1,9 +1,9 @@
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 import { ZodValidationException } from 'nestjs-zod';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/exception.test.ts version=4.0.0
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/exception.test.ts version=4.0.0/mini
 test('should correctly create exception', async () => {
   const UserSchema = z.object({
     username: z.string(),

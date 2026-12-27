@@ -5,8 +5,8 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod/mini';
 import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/openapi.test.ts version=4.0.0/mini
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/openapi.test.ts version=4.0.0/mini
 test.each([true, false])(
   'basic request body (cleanUp: %s)',
   async (cleanUp) => {

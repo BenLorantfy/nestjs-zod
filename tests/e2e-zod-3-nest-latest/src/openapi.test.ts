@@ -80,8 +80,8 @@ test('intersections', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
 });
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/openapi.test.ts version=3
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/openapi.test.ts version=3
 test.each([true, false])(
   'basic request body (cleanUp: %s)',
   async (cleanUp) => {

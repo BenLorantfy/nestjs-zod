@@ -2,7 +2,7 @@
  * A generated block, e.g.
  *
  * ```ts
- * // sync-tests:start from=../../e2e-zod-latest-nest-12/src/openapi.test.ts version=3
+ * // sync-tests:start from=../../e2e-zod-latest-nest-latest/src/openapi.test.ts version=3
  * // sync-tests:end
  * ```
  */

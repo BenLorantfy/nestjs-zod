@@ -7,7 +7,7 @@ import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
 // These tests are copied from `e2e-zod-latest-nest-10`. Edit them there, then run `pnpm -w sync-tests`
 // sync-tests:start from=../../e2e-zod-latest-nest-10/src/swagger-7.test.ts version=3
 // This is the only test that runs on NestJS 10, with version 7 of
-// `@nestjs/swagger`. The other tests run on NestJS 11 and 12.
+// `@nestjs/swagger`. The other tests run on newer versions.
 describe('issue#371 - optional object properties in @nestjs/swagger version 7', () => {
   test('does not include optional object as a required field', async () => {
     class BodyDto extends createZodDto(

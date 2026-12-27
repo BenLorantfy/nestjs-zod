@@ -25,9 +25,9 @@ export default defineConfig([
     rules: {
       "@nest-zod/require-version-tag": ["error", {
         versions: {
-          "3": "../e2e-zod-3-nest-12",
-          "4.0.0": "../e2e-zod-4.0.0-nest-12",
-          "4.0.0/mini": "../e2e-zod-4.0.0-nest-12",
+          "3": "../e2e-zod-3-nest-latest",
+          "4.0.0": "../e2e-zod-4.0.0-nest-latest",
+          "4.0.0/mini": "../e2e-zod-4.0.0-nest-latest",
           mini: ".",
         },
       }],

@@ -1,5 +1,5 @@
-// This file is copied from `e2e-zod-latest-nest-12`. Edit it there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/pipe.mini.test.ts
+// This file is copied from `e2e-zod-latest-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/pipe.mini.test.ts
 import { ArgumentMetadata, Body, Controller, Post } from '@nestjs/common';
 import { IsString } from 'class-validator';
 import {

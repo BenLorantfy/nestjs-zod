@@ -3,8 +3,8 @@ import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 import { z } from 'zod';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/response.test.ts version=3
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/response.test.ts version=3
 describe('issue#398 - enforce `passthrough: true` when using `@Res`', () => {
   test('throws error if @Res() is used without passthrough: true', () => {
     class BookDto extends createZodDto(

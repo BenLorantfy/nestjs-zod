@@ -1,7 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CallHandler, Controller, ExecutionContext, Get } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import {
   createZodDto,
+  createZodSerializerInterceptor,
   ZodSerializationException,
   ZodSerializerDto,
   ZodSerializerInterceptor,
@@ -11,8 +13,8 @@ import request from 'supertest';
 import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// These tests are copied from `e2e-zod-latest-nest-12`. Edit them there, then run `pnpm -w sync-tests`
-// sync-tests:start from=../../e2e-zod-latest-nest-12/src/serializer.test.ts version=3
+// These tests are copied from `e2e-zod-latest-nest-latest`. Edit them there, then run `pnpm -w sync-tests`
+// sync-tests:start from=../../e2e-zod-latest-nest-latest/src/serializer.test.ts version=4.0.0
 test('interceptor should strip out password', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -169,6 +171,51 @@ test('should properly serialize when using array syntax', async () => {
           id: 'new-book',
         },
       ]);
+    });
+});
+
+test('should include input data in issues when reportInput is true', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+    }),
+  ) {}
+
+  @Controller('books')
+  class BookController {
+    constructor() {}
+
+    @Get()
+    @ZodSerializerDto(BookDto)
+    getBook() {
+      return { id: 123, title: 'Test Book' }; // id is number, should be string
+    }
+  }
+
+  const CustomInterceptor = createZodSerializerInterceptor({
+    reportInput: true,
+  });
+  const { app } = await setupApp(BookController, {
+    interceptor: CustomInterceptor,
+    includeIssuesInSerializationErrorResponses: true,
+  });
+
+  await request(app.getHttpServer())
+    .get('/books')
+    .expect(500)
+    .expect((res) => {
+      expect(res.body).toHaveProperty('issues');
+      expect(Array.isArray(res.body.issues)).toBe(true);
+      expect(res.body.issues.length).toBeGreaterThan(0);
+
+      // Check that at least one issue has input property when reportInput is true
+      // The input value is the value at the path where validation failed, not the entire object
+      const issueWithInput = res.body.issues.find(
+        (issue: any) => 'input' in issue,
+      );
+      expect(issueWithInput).toBeDefined();
+      expect(issueWithInput.input).toBe(123); // The input value for the id field
     });
 });
 // sync-tests:end
