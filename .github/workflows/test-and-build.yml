@@ -14,7 +14,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - name: Use Node.js 20
         uses: actions/setup-node@v4
         with:
@@ -25,6 +25,10 @@ jobs:
         run: cd packages/z && pnpm build
       - name: Test z
         run: cd packages/z && pnpm test
+      - name: Test eslint-plugin
+        run: cd internal/eslint-plugin && pnpm test
+      - name: Typecheck eslint-plugin
+        run: cd internal/eslint-plugin && pnpm run typecheck
       - name: Test nestjs-zod
         run: cd packages/nestjs-zod && pnpm test
       - name: Build nestjs-zod
@@ -35,6 +39,15 @@ jobs:
         run: cd packages/nestjs-zod && pnpm run lint
       - name: Typecheck nestjs-zod
         run: cd packages/nestjs-zod && pnpm run typecheck
+      # These use the build of nestjs-zod, so they need to run after it
+      - name: Test nestjs-zod with each version of zod
+        run: pnpm --filter "./tests/*" run test
+      - name: Check formatting of tests
+        run: pnpm --filter "./tests/*" run format:check
+      - name: Lint tests
+        run: pnpm --filter "./tests/*" run lint
+      - name: Typecheck tests
+        run: pnpm --filter "./tests/*" run typecheck
       - name: Build example-dual-zods app
         run: cd packages/example-dual-zods && pnpm run build
       - name: Test example-dual-zods app

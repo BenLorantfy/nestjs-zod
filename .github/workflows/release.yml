@@ -23,7 +23,7 @@ jobs:
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
@@ -39,6 +39,8 @@ jobs:
         run: cd packages/nestjs-zod && pnpm test
       - name: Build nestjs-zod
         run: cd packages/nestjs-zod && pnpm build
+      - name: Test nestjs-zod with each version of zod
+        run: pnpm --filter "./tests/*" run test
       - name: Build example-dual-zods app
         run: cd packages/example-dual-zods && pnpm run build
       - name: Test example-dual-zods app

@@ -1,9 +1,10 @@
 import { BadRequestException, HttpStatus } from '@nestjs/common';
-import { ZodValidationException } from './exception';
+import { ZodValidationException } from 'nestjs-zod';
+import { z } from 'zod';
 
-import { testMany } from './testUtils';
-
-testMany('should correctly create exception', async ({ z }) => {
+// These tests are copied from `e2e-zod-latest`. Edit them there, then run `pnpm lint:fix`
+// sync-tests:start from=../../e2e-zod-latest/src/exception.test.ts version=3
+test('should correctly create exception', async () => {
   const UserSchema = z.object({
     username: z.string(),
     password: z.string(),
@@ -24,3 +25,4 @@ testMany('should correctly create exception', async ({ z }) => {
   expect(error.message).toBe('Validation failed');
   expect(error.getZodError()).toBe(result.error);
 });
+// sync-tests:end
