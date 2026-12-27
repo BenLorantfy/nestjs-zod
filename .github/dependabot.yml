@@ -14,5 +14,21 @@ updates:
           - "version-update:semver-major"
           - "version-update:semver-minor"
           - "version-update:semver-patch"
+      # The packages in `tests` are each pinned to a major version of NestJS
+      - dependency-name: "@nestjs/common"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@nestjs/core"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@nestjs/platform-express"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@nestjs/swagger"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@nestjs/testing"
+        update-types:
+          - "version-update:semver-major"
     schedule:
       interval: "weekly"

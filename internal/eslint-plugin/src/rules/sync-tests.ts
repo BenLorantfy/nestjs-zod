@@ -2,7 +2,7 @@ import type { Rule } from 'eslint';
 import { existsSync, readFileSync } from 'fs';
 import { basename, dirname, resolve } from 'path';
 import { findPackageRoot } from '../find-package-root';
-import { type Block, parseBlocks } from '../parse-blocks';
+import { type Block, parseBlocks, removeMarkers } from '../parse-blocks';
 import { parseTests, renderTests } from '../parse-tests';
 
 /**
@@ -70,7 +70,7 @@ export const syncTests: Rule.RuleModule = {
           const content = text.slice(block.contentStart, block.contentEnd);
           if (normalizeLineEndings(content) !== result.content) {
             context.report({
-              message: `This block is out of date with ${block.from}. Make changes there, then run \`pnpm lint:fix\` to update the copy.`,
+              message: `This block is out of date with ${block.from}. Make changes there, then run \`pnpm -w sync-tests\` to update the copy.`,
               loc,
               fix: (fixer) =>
                 fixer.replaceTextRange(
@@ -97,8 +97,8 @@ function getExplanation({ from, version }: Block, filename: string) {
       : basename(sourcePackage);
 
   return version === undefined
-    ? `// This file is copied from \`${source}\`. Edit it there, then run \`pnpm lint:fix\``
-    : `// These tests are copied from \`${source}\`. Edit them there, then run \`pnpm lint:fix\``;
+    ? `// This file is copied from \`${source}\`. Edit it there, then run \`pnpm -w sync-tests\``
+    : `// These tests are copied from \`${source}\`. Edit them there, then run \`pnpm -w sync-tests\``;
 }
 
 function getLineAbove(text: string, position: number) {
@@ -119,7 +119,7 @@ function getExpectedContent(
   const source = normalizeLineEndings(readFileSync(sourcePath, 'utf8'));
 
   if (version === undefined) {
-    return { content: `${source.trimEnd()}\n` };
+    return { content: `${removeMarkers(source).trim()}\n` };
   }
 
   const parsedTests = parseTests(source);

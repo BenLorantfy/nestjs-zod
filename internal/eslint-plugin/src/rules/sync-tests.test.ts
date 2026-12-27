@@ -6,9 +6,9 @@ const filename = join(__dirname, '../../fixtures/v3/src/copy.test.ts');
 const FROM = '../../latest/src/books.test.ts';
 
 const explain = (source: string) =>
-  `// These tests are copied from \`${source}\`. Edit them there, then run \`pnpm lint:fix\``;
+  `// These tests are copied from \`${source}\`. Edit them there, then run \`pnpm -w sync-tests\``;
 const EXPLAIN_FILE =
-  '// This file is copied from `latest`. Edit it there, then run `pnpm lint:fix`';
+  '// This file is copied from `latest`. Edit it there, then run `pnpm -w sync-tests`';
 
 const block = (
   options: string,
@@ -37,7 +37,7 @@ const ZOD_4_0_0 = `test('everywhere', () => {
 `;
 
 const outOfDate = (from: string) =>
-  `This block is out of date with ${from}. Make changes there, then run \`pnpm lint:fix\` to update the copy.`;
+  `This block is out of date with ${from}. Make changes there, then run \`pnpm -w sync-tests\` to update the copy.`;
 
 const missingExplanation = (explanation: string) =>
   `Expected this comment directly above the block: \`${explanation}\``;
@@ -76,6 +76,44 @@ new RuleTester().run('sync-tests', syncTests, {
     },
   ],
   invalid: [
+    {
+      name: 'copies everything inside a describe with a tag',
+      filename,
+      code: block(
+        'from=../../latest/src/tagged-describe.test.ts version=3',
+        '',
+      ),
+      output: block(
+        'from=../../latest/src/tagged-describe.test.ts version=3',
+        `// Explains the group
+describe('group', () => {
+  const shared = 1;
+
+  test('first', () => {
+    expect(shared).toBe(1);
+  });
+
+  describe('nested', () => {
+    test('second', () => {});
+  });
+});
+`,
+      ),
+      errors: [
+        { message: outOfDate('../../latest/src/tagged-describe.test.ts') },
+      ],
+    },
+    {
+      name: 'leaves out markers, tags and explanations when copying a whole file',
+      filename,
+      code: block('from=../../latest/src/with-block.test.ts', '', EXPLAIN_FILE),
+      output: block(
+        'from=../../latest/src/with-block.test.ts',
+        "test('above the block', () => {});\n\ntest('copied', () => {});\n\n// Below the block\ntest('below the block', () => {});\n",
+        EXPLAIN_FILE,
+      ),
+      errors: [{ message: outOfDate('../../latest/src/with-block.test.ts') }],
+    },
     {
       name: 'leaves out generated blocks in the source',
       filename,

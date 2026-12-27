@@ -2,7 +2,7 @@
  * A generated block, e.g.
  *
  * ```ts
- * // sync-tests:start from=../../e2e-zod-latest/src/openapi.test.ts version=3
+ * // sync-tests:start from=../../e2e-zod-latest-nest-latest/src/openapi.test.ts version=3
  * // sync-tests:end
  * ```
  */
@@ -79,6 +79,19 @@ export function parseBlocks(text: string) {
   if (openBlock) problems.push(missingEnd(openBlock));
 
   return { blocks, problems };
+}
+
+/**
+ * Removes all markers and tags, and the explanations above them. In a copy of a
+ * whole file they would be read as blocks inside the block.
+ */
+export function removeMarkers(text: string) {
+  return text
+    .replace(
+      /^\/\/ (?:These tests are|This file is) copied from .*\n(?=\/\/ sync-tests:start )/gm,
+      '',
+    )
+    .replace(/^[ \t]*\/\/\s*sync-tests:.*(?:\n|$)/gm, '');
 }
 
 function missingEnd({ markerStart, markerEnd }: Block): BlockProblem {
