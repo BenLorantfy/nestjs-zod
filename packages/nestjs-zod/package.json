@@ -79,7 +79,7 @@
     "ts-jest": "^29.4.15",
     "tsdown": "^0.22.3",
     "typescript": "5.9.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "zod": "4.5.0"
   },
   "peerDependencies": {
