@@ -35,7 +35,7 @@
     "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
-    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
