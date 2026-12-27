@@ -1,0 +1,44 @@
+name: E2E
+
+# Tests nestjs-zod against each version of zod. Used by the other workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      # Show the result of every version, even if one of them fails
+      fail-fast: false
+      matrix:
+        package:
+          - e2e-zod-3
+          - e2e-zod-4.0.0
+          - e2e-zod-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install
+      # The tests use the build of nestjs-zod
+      - name: Build nestjs-zod
+        run: cd packages/nestjs-zod && pnpm build
+      - name: Test
+        run: cd tests/${{ matrix.package }} && pnpm test
+      - name: Check formatting
+        run: cd tests/${{ matrix.package }} && pnpm run format:check
+      - name: Lint
+        run: cd tests/${{ matrix.package }} && pnpm run lint
+      - name: Typecheck
+        run: cd tests/${{ matrix.package }} && pnpm run typecheck

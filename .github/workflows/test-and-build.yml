@@ -39,15 +39,6 @@ jobs:
         run: cd packages/nestjs-zod && pnpm run lint
       - name: Typecheck nestjs-zod
         run: cd packages/nestjs-zod && pnpm run typecheck
-      # These use the build of nestjs-zod, so they need to run after it
-      - name: Test nestjs-zod with each version of zod
-        run: pnpm --filter "./tests/*" run test
-      - name: Check formatting of tests
-        run: pnpm --filter "./tests/*" run format:check
-      - name: Lint tests
-        run: pnpm --filter "./tests/*" run lint
-      - name: Typecheck tests
-        run: pnpm --filter "./tests/*" run typecheck
       - name: Build example-dual-zods app
         run: cd packages/example-dual-zods && pnpm run build
       - name: Test example-dual-zods app
@@ -81,9 +72,11 @@ jobs:
         run: |
           cd packages/example-esm && pnpm run start &
           cd packages/example-esm && pnpm run test:swagger
+  e2e:
+    uses: ./.github/workflows/e2e.yml
   merge-if-dependabot-pr:
     runs-on: ubuntu-latest
-    needs: test-and-build
+    needs: [test-and-build, e2e]
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     permissions:
       contents: write
