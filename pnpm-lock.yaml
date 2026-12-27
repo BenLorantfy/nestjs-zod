@@ -560,8 +560,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@8.1.1)
       express-openapi-validator:
-        specifier: ^5.8.2
-        version: 5.8.2(express@5.3.0(supports-color@8.1.1))
+        specifier: ^5.9.0
+        version: 5.9.0(express@5.3.0(supports-color@8.1.1))
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -672,8 +672,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@8.1.1)
       express-openapi-validator:
-        specifier: ^5.8.2
-        version: 5.8.2(express@5.3.0(supports-color@8.1.1))
+        specifier: ^5.9.0
+        version: 5.9.0(express@5.3.0(supports-color@8.1.1))
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -784,8 +784,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@8.1.1)
       express-openapi-validator:
-        specifier: ^5.8.2
-        version: 5.8.2(express@5.3.0(supports-color@8.1.1))
+        specifier: ^5.9.0
+        version: 5.9.0(express@5.3.0(supports-color@8.1.1))
       globals:
         specifier: ^17.15.0
         version: 17.15.0
@@ -4252,8 +4252,8 @@ packages:
     resolution: {integrity: sha512-BhC+hbc5lIVjygr840n5DEkW3MQq7H9o+mc1/N7Z5uIiCFVyESLL5DIE7LNq4CYUNxy+XjA+3jRrL/h0Kt2xcg==}
     engines: {node: '>=16.9.0'}
 
-  express-openapi-validator@5.8.2:
-    resolution: {integrity: sha512-zwsud30QtEndMsUzz28B03ZC6MbOeR64WvceCldfGaNFgZ1BjOC7d+DJG767WXcOqDx/9Kxoi2llFrAN1929xQ==}
+  express-openapi-validator@5.9.0:
+    resolution: {integrity: sha512-YrzHNTWyWoy4FSU/WA5NGdXepWM5Q/a8TkzJwJ7+SY2NkoEcAqXzQ/+sNcx22ldy49rMDcUepPU8ugIfeWF1Mw==}
     peerDependencies:
       express: '*'
 
@@ -10837,7 +10837,7 @@ snapshots:
 
   expr-eval-fork@3.0.3: {}
 
-  express-openapi-validator@5.8.2(express@5.3.0(supports-color@8.1.1)):
+  express-openapi-validator@5.9.0(express@5.3.0(supports-color@8.1.1)):
     dependencies:
       '@types/multer': 2.1.0
       ajv: 8.20.0
