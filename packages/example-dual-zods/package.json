@@ -32,7 +32,7 @@
     "@playwright/test": "^1.65.2",
     "@types/express": "^5.0.6",
     "@types/jest": "^29.5.2",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.74.0",
