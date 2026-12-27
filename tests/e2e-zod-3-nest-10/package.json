@@ -40,7 +40,7 @@
     "globals": "^17.15.0",
     "jiti": "^2.7.0",
     "lodash": "^4.18.1",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "supertest": "^7.3.2",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.77.0",
