@@ -21,16 +21,7 @@ jobs:
           - e2e-zod-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - name: Use Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'pnpm'
-      - run: pnpm install
+      - uses: ./.github/actions/setup
       # The tests use the build of nestjs-zod
       - name: Build nestjs-zod
         run: cd packages/nestjs-zod && pnpm build
