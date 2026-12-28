@@ -42,6 +42,10 @@ jobs:
         run: pnpm run --if-present lint
       - name: Typecheck
         run: pnpm run --if-present typecheck
+      - name: Publint
+        run: pnpm run --if-present publint
+      - name: Check package types
+        run: pnpm run --if-present attw
 
       - name: Look for swagger tests
         id: swagger

@@ -5,14 +5,18 @@
     "type": "commonjs",
     "scripts": {
         "lint": "oxlint",
+        "publint": "node ../../.github/scripts/publint.mjs",
+        "attw": "attw --pack .",
         "lint:fix": "oxlint --fix",
         "format:write": "oxfmt \"*.js\"",
         "format:check": "oxfmt --check \"*.js\""
     },
     "devDependencies": {
+        "@arethetypeswrong/cli": "catalog:",
         "@types/jscodeshift": "^17.3.0",
         "oxfmt": "catalog:",
-        "oxlint": "catalog:"
+        "oxlint": "catalog:",
+        "publint": "catalog:"
     },
     "bin": {
         "nestjs-zod-cli": "index.js"

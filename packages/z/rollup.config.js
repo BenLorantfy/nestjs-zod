@@ -42,6 +42,10 @@ const config = defineConfig([
         file: dist('frontend.d.ts'),
         format: 'es',
       },
+      {
+        file: dist('frontend.d.mts'),
+        format: 'es',
+      },
     ],
   }),
   bundle(src('z/exports/everything.ts'), {

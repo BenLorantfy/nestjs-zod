@@ -2,6 +2,10 @@
   "name": "nestjs-zod",
   "description": "All NestJS + Zod utilities you need",
   "version": "0.0.0-set-by-ci",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
   "main": "./dist/index.cjs",
   "exports": {
     ".": {
@@ -29,6 +33,7 @@
   "types": "./dist/index.d.cts",
   "files": [
     "dist",
+    "dto",
     "logo.svg",
     "img"
   ],
@@ -36,7 +41,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:BenLorantfy/nestjs-zod.git",
+    "url": "git+ssh://git@github.com/BenLorantfy/nestjs-zod.git",
     "directory": "packages/nestjs-zod"
   },
   "author": "Ben Lorantfy <ben@lorantfy.com>",
@@ -52,6 +57,8 @@
     "build": "tsdown",
     "test": "TZ=UTC vitest run",
     "lint": "oxlint",
+    "publint": "node ../../.github/scripts/publint.mjs",
+    "attw": "attw --pack .",
     "typecheck": "tsrs --noEmit",
     "lint:fix": "oxlint --fix",
     "format:write": "oxfmt \"src/**/*.ts\"",
@@ -64,10 +71,12 @@
     "@nestjs/core": "^11.1.5",
     "@nestjs/swagger": "^11.2.0",
     "@types/merge-deep": "^3.0.0",
+    "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
     "esbuild": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "publint": "catalog:",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.1",
     "tsdown": "^0.23.13",

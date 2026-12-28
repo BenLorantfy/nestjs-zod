@@ -2,17 +2,27 @@
   "name": "@nest-zod/z",
   "description": "Extended zod with a few additional types and helpers",
   "version": "2.0.0",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
   "main": "./dist/z.js",
   "exports": {
     ".": {
       "default": "./dist/z.js"
     },
     "./frontend": {
-      "import": "./dist/frontend.mjs",
-      "default": "./dist/frontend.js"
+      "import": {
+        "types": "./dist/frontend.d.mts",
+        "default": "./dist/frontend.mjs"
+      },
+      "default": {
+        "types": "./dist/frontend.d.ts",
+        "default": "./dist/frontend.js"
+      }
     }
   },
-  "module": "./dist/z.js",
+  "module": "./dist/z.mjs",
   "types": "./dist/z.d.ts",
   "files": [
     "dist",
@@ -23,7 +33,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:BenLorantfy/nestjs-zod.git",
+    "url": "git+ssh://git@github.com/BenLorantfy/nestjs-zod.git",
     "directory": "packages/z"
   },
   "author": "Evgeny Zakharov <to@risen.dev>",
@@ -35,6 +45,8 @@
     "build": "rollup -c",
     "test": "TZ=UTC vitest run",
     "lint": "oxlint",
+    "publint": "node ../../.github/scripts/publint.mjs",
+    "attw": "attw --pack .",
     "lint:fix": "oxlint --fix",
     "format:write": "oxfmt \"src/**/*.ts\" rollup.config.js",
     "format:check": "oxfmt --check \"src/**/*.ts\" rollup.config.js"
@@ -44,10 +56,12 @@
     "@nestjs/core": "^11.0.6",
     "@nestjs/swagger": "^11.0.3",
     "@types/merge-deep": "^3.0.0",
+    "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
     "esbuild": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "publint": "catalog:",
     "reflect-metadata": "^0.2.0",
     "rollup": "^2.69.0",
     "rollup-plugin-bundle-size": "^1.0.3",
