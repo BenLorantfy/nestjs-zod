@@ -18,4 +18,4 @@ async function bootstrap() {
   SwaggerModule.setup('api', app, cleanupOpenApiDoc(openApiDoc));
   await app.listen(process.env.PORT ?? 3002);
 }
-bootstrap();
+void bootstrap();

@@ -14,9 +14,9 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('books', () => {
+    it('should return an empty list of books', () => {
+      expect(appController.getBooks()).toEqual([]);
     });
   });
 });
