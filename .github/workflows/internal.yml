@@ -20,7 +20,7 @@ jobs:
       run:
         working-directory: internal/${{ matrix.package }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Test
         run: pnpm run test

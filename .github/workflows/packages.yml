@@ -25,7 +25,7 @@ jobs:
       run:
         working-directory: packages/${{ matrix.package }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Build the packages it depends on
         run: pnpm --filter "{.}^..." run build
@@ -48,7 +48,7 @@ jobs:
       - name: Cache Playwright Browsers
         if: steps.swagger.outputs.exists == 'true'
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/package.json', matrix.package)) }}
