@@ -3,6 +3,7 @@
   "description": "Internal lint rules that keep the tests in `tests/*` in sync",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
