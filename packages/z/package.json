@@ -33,22 +33,19 @@
   "scripts": {
     "dev": "vite",
     "build": "rollup -c",
-    "test": "TZ=UTC jest",
+    "test": "TZ=UTC vitest run",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format:write": "oxfmt \"src/**/*.ts\" rollup.config.js",
     "format:check": "oxfmt --check \"src/**/*.ts\" rollup.config.js"
   },
   "devDependencies": {
-    "@golevelup/ts-jest": "^3.0.0",
     "@nestjs/common": "^11.0.6",
     "@nestjs/core": "^11.0.6",
     "@nestjs/swagger": "^11.0.3",
-    "@types/jest": "catalog:",
     "@types/merge-deep": "^3.0.0",
     "@types/node": "catalog:",
     "esbuild": "catalog:",
-    "jest": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "reflect-metadata": "^0.2.0",
@@ -59,8 +56,9 @@
     "rollup-plugin-esbuild": "^6.2.1",
     "rollup-plugin-terser": "^7.0.2",
     "rxjs": "^7.8.1",
-    "ts-jest": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
     "zod": "4.5.0"
   },
   "peerDependencies": {

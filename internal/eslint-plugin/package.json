@@ -7,24 +7,23 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "test": "jest",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "format:write": "oxfmt \"src/**/*.ts\" jest.config.cjs",
-    "format:check": "oxfmt --check \"src/**/*.ts\" jest.config.cjs"
+    "format:write": "oxfmt \"src/**/*.ts\" vitest.config.mts",
+    "format:check": "oxfmt --check \"src/**/*.ts\" vitest.config.mts"
   },
   "dependencies": {
     "typescript": "catalog:"
   },
   "devDependencies": {
-    "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "eslint": "^10.16.0",
-    "jest": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "ts-jest": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
   "peerDependencies": {
     "eslint": "^10.0.0"

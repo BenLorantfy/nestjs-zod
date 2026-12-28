@@ -5,7 +5,7 @@
     "typeAware": true
   },
   "env": {
-    "jest": true,
+    "vitest": true,
     "node": true
   }
 }

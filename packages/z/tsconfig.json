@@ -22,9 +22,7 @@
     "declarationDir": "./dist",
     "baseUrl": "./",
     "outDir": "./dist",
-    "typeRoots": [
-      "./node_modules/@types"
-    ]
+    "types": ["node", "vitest/globals"]
   },
   "exclude": [
     "./node_modules",

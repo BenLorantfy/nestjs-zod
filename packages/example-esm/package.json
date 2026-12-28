@@ -36,7 +36,6 @@
     "@swc/cli": "^0.8.2",
     "@swc/core": "catalog:",
     "@types/express": "catalog:",
-    "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/supertest": "catalog:",
     "oxfmt": "catalog:",
@@ -47,6 +46,7 @@
     "ts-node": "catalog:",
     "tsconfig-paths": "catalog:",
     "tsrs": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
