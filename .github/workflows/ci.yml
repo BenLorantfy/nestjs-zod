@@ -21,7 +21,20 @@ jobs:
     # Without this the job is skipped when another job fails, and GitHub treats
     # a skipped check as passed
     if: always()
+    permissions:
+      actions: read
+      contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Summarize the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100" \
+            --jq '.jobs[]' | node .github/scripts/ci-summary.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Check that every job passed
         run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
 
