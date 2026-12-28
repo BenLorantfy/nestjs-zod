@@ -1,0 +1,64 @@
+name: Packages
+
+# Builds and tests everything in `packages`. Used by the other workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      # Show the result of every package, even if one of them fails
+      fail-fast: false
+      matrix:
+        package:
+          - z
+          - nestjs-zod
+          - example
+          - example-dual-zods
+          - example-esm
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build the packages it depends on
+        run: pnpm --filter "{.}^..." run build
+      - name: Build
+        run: pnpm run build
+
+      # These only run if the package has a script for them
+      - name: Test
+        run: pnpm run --if-present test
+      - name: Check formatting
+        run: pnpm run --if-present format:check
+      - name: Lint
+        run: pnpm run --if-present lint
+      - name: Typecheck
+        run: pnpm run --if-present typecheck
+
+      - name: Look for swagger tests
+        id: swagger
+        run: echo "exists=$(jq '.scripts | has("test:swagger")' package.json)" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright Browsers
+        if: steps.swagger.outputs.exists == 'true'
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/package.json', matrix.package)) }}
+          restore-keys: |
+            playwright-${{ runner.os }}-${{ matrix.package }}-
+      - name: Install Playwright Browsers
+        if: steps.swagger.outputs.exists == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps
+      - name: Test swagger
+        if: steps.swagger.outputs.exists == 'true'
+        run: |
+          pnpm run start &
+          pnpm run test:swagger

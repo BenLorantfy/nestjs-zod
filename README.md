@@ -10,7 +10,7 @@
 <br/>
 <p align="center">
   <a href="https://github.com/BenLorantfy/nestjs-zod/actions?query=branch%3Amain">
-    <img src="https://github.com/BenLorantfy/nestjs-zod/actions/workflows/test-and-build.yml/badge.svg?event=push&branch=main" alt="nestjs-zod CI Status" />
+    <img src="https://github.com/BenLorantfy/nestjs-zod/actions/workflows/ci.yml/badge.svg?event=push&branch=main" alt="nestjs-zod CI Status" />
   </a>
   <a href="https://opensource.org/licenses/MIT" rel="nofollow">
     <img src="https://img.shields.io/github/license/BenLorantfy/nestjs-zod" alt="License">

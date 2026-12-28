@@ -13,8 +13,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "playwright test",
+    "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test:swagger": "playwright test"
   },
   "dependencies": {
@@ -28,28 +27,28 @@
     "zod": "4.5.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
+    "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
-    "@nestjs/cli": "^11.0.24",
-    "@nestjs/schematics": "^11.1.0",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.1.0",
     "@nestjs/testing": "^11.1.28",
-    "@playwright/test": "^1.61.0",
-    "@swc/cli": "^0.8.1",
-    "@swc/core": "^1.15.47",
+    "@playwright/test": "^1.66.1",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.32",
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.1",
+    "@types/node": "^26.6.12",
     "@types/supertest": "^7.2.1",
-    "eslint": "^10.12.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
-    "globals": "^17.13.0",
-    "prettier": "^3.9.6",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "source-map-support": "^0.5.21",
-    "supertest": "^7.2.2",
-    "ts-loader": "^9.6.2",
+    "supertest": "^7.3.2",
+    "ts-loader": "^10.0.0",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.67.0"
+    "typescript-eslint": "^8.77.0"
   }
 }

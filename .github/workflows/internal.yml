@@ -1,0 +1,30 @@
+name: Internal
+
+# Tests everything in `internal`. Used by the other workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  internal:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - eslint-plugin
+    defaults:
+      run:
+        working-directory: internal/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Test
+        run: pnpm run test
+      - name: Check formatting
+        run: pnpm run format:check
+      - name: Typecheck
+        run: pnpm run typecheck

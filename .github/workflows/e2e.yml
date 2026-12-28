@@ -1,0 +1,35 @@
+name: E2E
+
+# Tests nestjs-zod against each version of zod and NestJS. Used by the other workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: zod ${{ matrix.zod }}, nest ${{ matrix.nest }}
+    runs-on: ubuntu-latest
+    strategy:
+      # Show the result of every version, even if one of them fails
+      fail-fast: false
+      matrix:
+        zod: ['3', '4.0.0', 'latest']
+        nest: ['10', '11', 'latest']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      # The tests use the build of nestjs-zod
+      - name: Build nestjs-zod
+        run: cd packages/nestjs-zod && pnpm build
+      - name: Test
+        # Hiding GITHUB_STEP_SUMMARY stops Vitest from writing a summary for
+        # each job. `check-results` writes one summary for all of them.
+        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && GITHUB_STEP_SUMMARY= pnpm test
+      - name: Check formatting
+        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run format:check
+      - name: Lint
+        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run lint
+      - name: Typecheck
+        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run typecheck
