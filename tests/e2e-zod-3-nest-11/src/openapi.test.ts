@@ -5,7 +5,12 @@ import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import get from 'lodash/get';
 import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod';
-import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
+import {
+  getOpenApiErrors,
+  getSwaggerDoc,
+  PREFIX,
+  testPayload,
+} from './helpers';
 
 test('unions', async () => {
   class BookDto extends createZodDto(
@@ -80,6 +85,221 @@ test('intersections', async () => {
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+});
+
+describe('issue#416', () => {
+  test('adds null literal to enum array when nullable', async () => {
+    class BookDto extends createZodDto(
+      z.object({
+        tag: z.enum(['a', 'b']).nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
+      type: 'string',
+      enum: ['a', 'b', null],
+      nullable: true,
+    });
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+
+    await expect(testPayload(doc, { tag: 'a' })).resolves.toHaveProperty(
+      'status',
+      200,
+    );
+    await expect(testPayload(doc, { tag: null })).resolves.toHaveProperty(
+      'status',
+      200,
+    );
+    await expect(testPayload(doc, { tag: 'c' })).resolves.toHaveProperty(
+      'status',
+      400,
+    );
+  });
+
+  test('adds null to the enum array of a nullable native enum', async () => {
+    enum Direction {
+      Up = 'UP',
+      Down = 'DOWN',
+    }
+
+    class BookDto extends createZodDto(
+      z.object({
+        direction: z.nativeEnum(Direction).nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.direction')).toEqual(
+      {
+        type: 'string',
+        enum: ['UP', 'DOWN', null],
+        'x-enumNames': ['Up', 'Down'],
+        nullable: true,
+      },
+    );
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('adds null to the enum array of a nullable string literal', async () => {
+    class BookDto extends createZodDto(
+      z.object({
+        tag: z.literal('a').nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
+      type: 'string',
+      enum: ['a', null],
+      nullable: true,
+    });
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('adds null only once when nullable is applied twice', async () => {
+    class BookDto extends createZodDto(
+      z.object({
+        tag: z.enum(['a', 'b']).nullable().nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
+      type: 'string',
+      enum: ['a', 'b', null],
+      nullable: true,
+    });
+  });
+
+  test('adds null when the nullable enum is wrapped', async () => {
+    class BookDto extends createZodDto(
+      z.object({
+        optional: z.enum(['a', 'b']).nullable().optional(),
+        withDefault: z.enum(['a', 'b']).nullable().default(null),
+        optionalInside: z.enum(['a', 'b']).optional().nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties')).toEqual({
+      optional: { type: 'string', enum: ['a', 'b', null], nullable: true },
+      withDefault: {
+        type: 'string',
+        enum: ['a', 'b', null],
+        nullable: true,
+        default: null,
+      },
+      optionalInside: {
+        type: 'string',
+        enum: ['a', 'b', null],
+        nullable: true,
+      },
+    });
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('does not change the enum array of a non-nullable enum', async () => {
+    class BookDto extends createZodDto(
+      z.object({
+        tag: z.enum(['a', 'b']),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
+      type: 'string',
+      enum: ['a', 'b'],
+    });
+  });
+
+  test('does not mutate the values of the zod enum', async () => {
+    const tag = z.enum(['a', 'b']);
+
+    class BookDto extends createZodDto(
+      z.object({
+        tag: tag.nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class BookController {
+      constructor() {}
+
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
+    }
+
+    await getSwaggerDoc(BookController);
+
+    expect(tag.options).toEqual(['a', 'b']);
+  });
 });
 
 test.each([true, false])(
