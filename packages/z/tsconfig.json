@@ -12,7 +12,7 @@
       "esnext"
     ],
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noEmit": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
@@ -20,7 +20,6 @@
     "target": "es6",
     "declaration": true,
     "declarationDir": "./dist",
-    "baseUrl": "./",
     "outDir": "./dist",
     "types": ["node", "vitest/globals"]
   },

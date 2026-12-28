@@ -20,7 +20,6 @@
     "target": "es6",
     "declaration": true,
     "declarationDir": "./dist",
-    "baseUrl": "./",
     "outDir": "./dist",
     "types": ["node", "vitest/globals"],
     "emitDecoratorMetadata": true

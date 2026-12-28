@@ -95,6 +95,9 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.100.0(oxlint-tsgolint@7.1.2000)
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       vite:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)
@@ -432,6 +435,9 @@ importers:
       tsdown:
         specifier: ^0.22.3
         version: 0.22.3(typescript@5.9.3)(unrun@0.2.37(synckit@0.11.13))
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -589,6 +595,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -683,6 +692,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -777,6 +789,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -871,6 +886,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -965,6 +983,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1059,6 +1080,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1153,6 +1177,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1247,6 +1274,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1341,6 +1371,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

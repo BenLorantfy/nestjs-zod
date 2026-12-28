@@ -6,7 +6,7 @@
     "test": "TZ=UTC vitest run",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "format:write": "oxfmt \"src/**/*.ts\"",
     "format:check": "oxfmt --check \"src/**/*.ts\""
   },
@@ -38,6 +38,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "supertest": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:",
     "unplugin-swc": "catalog:",
     "vite": "catalog:",
