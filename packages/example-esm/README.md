@@ -47,8 +47,8 @@ $ pnpm run start:prod
 ## Run tests
 
 ```bash
-# unit tests
-$ pnpm run test
+# swagger tests
+$ pnpm run test:swagger
 
 # e2e tests
 $ pnpm run test:e2e
