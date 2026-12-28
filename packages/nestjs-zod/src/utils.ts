@@ -46,6 +46,34 @@ export function fixAllRefs({
  * `prefixItems` (plus `items` for a rest element, or `items: false`), so we
  * document them as an array of their member types, like the zod v3 converter
  * did.  `minItems`/`maxItems` are kept.
+ *
+ * @example
+ * ```ts
+ * // Before
+ * {
+ *   type: 'array',
+ *   prefixItems: [
+ *     { type: 'number' },
+ *     { type: 'string', enum: ['A', 'B'] },
+ *   ],
+ *   items: false,
+ *   minItems: 2,
+ *   maxItems: 2,
+ * }
+ *
+ * // After
+ * {
+ *   type: 'array',
+ *   items: {
+ *     anyOf: [
+ *       { type: 'number' },
+ *       { type: 'string', enum: ['A', 'B'] },
+ *     ],
+ *   },
+ *   minItems: 2,
+ *   maxItems: 2,
+ * }
+ * ```
  */
 function convertPrefixItems(s: JSONSchema.BaseSchema): JSONSchema.BaseSchema {
   if (!Array.isArray(s.prefixItems)) {

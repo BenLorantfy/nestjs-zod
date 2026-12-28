@@ -81,7 +81,7 @@ test('intersections object type', async () => {
     }),
   );
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test.each([true, false])(
@@ -142,7 +142,7 @@ test.each([true, false])(
       }),
     );
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -178,7 +178,7 @@ test.each([true, false])(
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -218,7 +218,7 @@ test('unions', async () => {
   });
 
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 describe('issue#505', () => {
@@ -258,11 +258,11 @@ describe('issue#505', () => {
     });
     expect(JSON.stringify(doc)).not.toContain('"const"');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
-describe('tuples in OpenAPI 3.0', () => {
+describe('issue#504 - tuples in OpenAPI 3.0', () => {
   // zod v4 documents tuples with 2020-12 `prefixItems`.  OpenAPI 3.0 has no
   // tuples, so they are documented as an array of their member types, like
   // the zod v3 converter did.  `toMatchObject` because only newer zod versions
@@ -297,7 +297,7 @@ describe('tuples in OpenAPI 3.0', () => {
     });
     expect(JSON.stringify(doc)).not.toContain('prefixItems');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('converts a DTO whose only 3.1 syntax is a tuple', async () => {
@@ -323,7 +323,7 @@ describe('tuples in OpenAPI 3.0', () => {
       items: { anyOf: [{ type: 'string' }, { type: 'string' }] },
     });
     expect(JSON.stringify(doc)).not.toContain('prefixItems');
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('documents a single-member tuple and a rest element', async () => {
@@ -358,7 +358,7 @@ describe('tuples in OpenAPI 3.0', () => {
       items: { anyOf: [{ type: 'string' }, { type: 'number' }] },
     });
     expect(JSON.stringify(doc)).not.toContain('prefixItems');
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('documents a nullable tuple', async () => {
@@ -385,7 +385,7 @@ describe('tuples in OpenAPI 3.0', () => {
       nullable: true,
     });
     expect(JSON.stringify(doc)).not.toContain('prefixItems');
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('converts 3.1 syntax inside tuple members', async () => {
@@ -418,7 +418,42 @@ describe('tuples in OpenAPI 3.0', () => {
       },
     });
     expect(JSON.stringify(doc)).not.toContain('"const"');
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('references a named schema inside a tuple', async () => {
+    const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
+
+    class TupleDto extends createZodDto(
+      z.object({ pair: z.tuple([z.string(), Author]) }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: {
+        anyOf: [{ type: 'string' }, { $ref: '#/components/schemas/Author' }],
+      },
+    });
+    expect(get(doc, 'components.schemas.Author')).toMatchObject({
+      type: 'object',
+      properties: { name: { type: 'string' } },
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -445,7 +480,7 @@ test('basic nullable fields', async () => {
     nullable: true,
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('issue#397 - cleans up description marker', async () => {
@@ -512,7 +547,7 @@ describe('issue#349', () => {
       nullable: true,
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('keeps nullable referenced schema valid in OpenAPI 3.0 for query parameters', async () => {
@@ -555,7 +590,7 @@ describe('issue#349', () => {
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('marks parent anyOf schema nullable for multi-variant unions', async () => {
@@ -592,7 +627,7 @@ describe('issue#349', () => {
       nullable: true,
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -621,7 +656,7 @@ describe('issue#374', () => {
       nullable: true,
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 
     await expect(testPayload(doc, { tag: 'a' })).resolves.toHaveProperty(
       'status',
@@ -667,7 +702,7 @@ test('nullable fields in referenced schema', async () => {
     nullable: true,
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 describe('issue#313', () => {
@@ -701,7 +736,7 @@ describe('issue#313', () => {
       example: 'John',
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -732,7 +767,7 @@ test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
     },
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('arrays', async () => {
@@ -796,7 +831,7 @@ test('arrays', async () => {
     }),
   );
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('direct array schemas', async () => {
@@ -851,7 +886,7 @@ test('direct array schemas', async () => {
     ),
   ).toEqual('#/components/schemas/BookListDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('throws error if using array DTO for parameters', async () => {
@@ -906,7 +941,7 @@ test('named schemas', async () => {
   expect(
     get(doc, 'paths./.post.responses.200.content.application/json.schema.$ref'),
   ).toEqual('#/components/schemas/Book');
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('named schemas in HTTP QUERY operations', async () => {
@@ -1033,7 +1068,7 @@ test('with nested named schema', async () => {
       },
     }),
   );
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('named output schemas', async () => {
@@ -1085,7 +1120,7 @@ test('named output schemas', async () => {
   // IDs should be correct
   expect(get(doc, 'components.schemas.Book2')).toBeTruthy();
   expect(get(doc, 'components.schemas.Book2_Output')).toBeTruthy();
-  expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 test('output schemas with named sub-schemas', async () => {
@@ -1127,7 +1162,7 @@ test('output schemas with named sub-schemas', async () => {
     get(doc, 'components.schemas.BookDto_Output.properties.author.$ref'),
   ).toEqual('#/components/schemas/Author_Output');
 
-  expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 test('properly adds sub-schemas for array schemas', async () => {
@@ -1156,7 +1191,7 @@ test('properly adds sub-schemas for array schemas', async () => {
   expect(get(doc, 'components.schemas.BookDto_Output.items.$ref')).toEqual(
     '#/components/schemas/Author3459835601_Output',
   );
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 describe('issue#304 - id and title for array schemas', () => {
@@ -1198,7 +1233,7 @@ describe('issue#304 - id and title for array schemas', () => {
     expect(get(doc, 'components.schemas.BookList_Output.title')).toEqual(
       'BookList',
     );
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
 
@@ -1231,7 +1266,7 @@ describe('issue#359', () => {
     for (const schemaName of Object.keys(doc.components!.schemas!)) {
       expect(doc.components!.schemas![schemaName]).not.toHaveProperty('id');
     }
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -1272,7 +1307,7 @@ test('query param union', async () => {
     },
   ]);
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('query param with nested named schema', async () => {
@@ -1323,7 +1358,7 @@ test('query param with nested named schema', async () => {
     },
   ]);
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('removes -parent-id from query param', async () => {
@@ -1347,7 +1382,7 @@ test('removes -parent-id from query param', async () => {
 
   const doc = await getSwaggerDoc(BookController);
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('allows mixing class-validator and zod schemas', async () => {
@@ -1412,7 +1447,7 @@ test('allows mixing class-validator and zod schemas', async () => {
     ),
   ).toEqual('#/components/schemas/FruitDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('throws an error if a zod schema name conflicts with a class-validator schema name', async () => {
@@ -1614,7 +1649,7 @@ test('allows using the same schema as a root DTO and a nested DTO', async () => 
     }),
   );
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('recursive schemas', async () => {
@@ -1659,7 +1694,7 @@ test('recursive schemas', async () => {
     get(doc, 'paths./.post.requestBody.content.application/json.schema.$ref'),
   ).toEqual('#/components/schemas/NodeDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('recursive named schemas', async () => {
@@ -1708,7 +1743,7 @@ test('recursive named schemas', async () => {
     get(doc, 'paths./.post.requestBody.content.application/json.schema.$ref'),
   ).toEqual('#/components/schemas/Node');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 test('mutually recursive schemas', async () => {
@@ -1769,7 +1804,7 @@ test('mutually recursive schemas', async () => {
     get(doc, 'paths./.post.requestBody.content.application/json.schema.$ref'),
   ).toEqual('#/components/schemas/UserDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('mutually recursive named schemas', async () => {
@@ -1839,7 +1874,7 @@ test('mutually recursive named schemas', async () => {
     get(doc, 'paths./.post.requestBody.content.application/json.schema.$ref'),
   ).toEqual('#/components/schemas/User');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 test('recursive unnamed sub-schemas', async () => {
@@ -1948,7 +1983,7 @@ test('recursive unnamed sub-schemas', async () => {
     ),
   ).toEqual('#/components/schemas/DogPersonDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('recursive unnamed sub-schema with record', async () => {
@@ -2016,7 +2051,7 @@ test('recursive unnamed sub-schema with record', async () => {
     ),
   ).toEqual('#/components/schemas/DogPersonDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('throws an error if trying to use recursive schemas in parameters', async () => {
@@ -2117,7 +2152,7 @@ test('add title metadata', async () => {
     },
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 describe('issue#187', () => {
@@ -2179,7 +2214,7 @@ describe('issue#187', () => {
       ),
     ).toEqual('#/components/schemas/Thing');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('correctly reuses schema when used directly as an Output DTO and when used as a sub-schema', async () => {
@@ -2274,7 +2309,7 @@ describe('issue#187', () => {
       ),
     ).toEqual('#/components/schemas/Thing2_Output');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('correctly reuses empty schema when used directly as a DTO and when used as a sub-schema', async () => {
@@ -2332,7 +2367,7 @@ describe('issue#187', () => {
       ),
     ).toEqual('#/components/schemas/EmptyObject');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2397,7 +2432,7 @@ describe('issue#188', () => {
         type: 'object',
       },
     });
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2483,7 +2518,7 @@ describe('issue#196 - const support', () => {
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
     expect((await getOpenApiErrors(doc, '3.0')).length).toBeGreaterThan(0);
   });
 
@@ -2544,7 +2579,7 @@ describe('issue#196 - const support', () => {
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2621,7 +2656,7 @@ describe('issue#220', () => {
     expect(get(doc, 'components.schemas.Author_Output')).toBeTruthy();
 
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
 
@@ -2701,7 +2736,7 @@ describe('issue#342', () => {
     ).toEqual([false]);
 
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2748,7 +2783,7 @@ describe('issue#208', () => {
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2792,7 +2827,7 @@ describe('issue#154 - sets required field correctly for query parameters', () =>
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('required and optional object query params', async () => {
@@ -2854,7 +2889,7 @@ describe('issue#154 - sets required field correctly for query parameters', () =>
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('required and optional object query params with optional properties', async () => {
@@ -2914,7 +2949,7 @@ describe('issue#154 - sets required field correctly for query parameters', () =>
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2949,7 +2984,7 @@ describe('issue#347', () => {
       'Schema description',
     );
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 });
 
@@ -2991,7 +3026,7 @@ describe('issue#350', () => {
       ),
     ).toEqual('#/components/schemas/QueueName');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
 
@@ -3026,7 +3061,7 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
       additionalProperties: { type: 'number' },
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('converts exclusiveMinimum/Maximum from number to boolean for OpenAPI 3.0', async () => {
@@ -3080,7 +3115,7 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
     });
 
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
   test('preserves propertyNames in OpenAPI 3.1', async () => {
@@ -3108,7 +3143,7 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
 
     const dataSchema = get(doc, 'components.schemas.RecordDto.properties.data');
     expect(dataSchema).toHaveProperty('propertyNames');
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
     expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(1);
   });
 
@@ -3143,7 +3178,7 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
       type: 'number',
       exclusiveMinimum: 5,
     });
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
     expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(1);
   });
 });
@@ -3170,8 +3205,8 @@ describe('issue#368', () => {
 
     const doc = await getSwaggerDoc(ApiController);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
 // sync-tests:end

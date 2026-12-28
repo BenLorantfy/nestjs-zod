@@ -7,6 +7,206 @@ import { createZodDto } from 'nestjs-zod';
 import { z } from 'zod/mini';
 import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
 
+beforeEach(() => {
+  z.globalRegistry.clear();
+});
+
+describe('tuples in OpenAPI 3.0', () => {
+  // zod v4 documents tuples with 2020-12 `prefixItems`.  OpenAPI 3.0 has no
+  // tuples, so they are documented as an array of their member types, like
+  // the zod v3 converter did.  `toMatchObject` because only newer zod versions
+  // emit `minItems`/`maxItems` for tuples
+
+  test('documents a tuple as an array of its member types', async () => {
+    class TupleDto extends createZodDto(
+      z.object({
+        id: z.nullable(z.string()),
+        pair: z.tuple([z.number(), z.enum(['A', 'B'])]),
+      }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: {
+        anyOf: [{ type: 'number' }, { type: 'string', enum: ['A', 'B'] }],
+      },
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('converts a DTO whose only 3.1 syntax is a tuple', async () => {
+    class TupleDto extends createZodDto(
+      z.object({ pair: z.tuple([z.string(), z.string()]) }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: { anyOf: [{ type: 'string' }, { type: 'string' }] },
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('documents a single-member tuple and a rest element', async () => {
+    class TupleDto extends createZodDto(
+      z.object({
+        single: z.tuple([z.string()]),
+        rest: z.tuple([z.string()], z.number()),
+      }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.single'),
+    ).toMatchObject({
+      type: 'array',
+      items: { type: 'string' },
+    });
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.rest'),
+    ).toMatchObject({
+      type: 'array',
+      items: { anyOf: [{ type: 'string' }, { type: 'number' }] },
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('documents a nullable tuple', async () => {
+    class TupleDto extends createZodDto(
+      z.object({ pair: z.nullable(z.tuple([z.number(), z.string()])) }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: { anyOf: [{ type: 'number' }, { type: 'string' }] },
+      nullable: true,
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('converts 3.1 syntax inside tuple members', async () => {
+    class TupleDto extends createZodDto(
+      z.object({
+        pair: z.tuple([z.literal('tour'), z.number().check(z.positive())]),
+      }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: {
+        anyOf: [
+          { type: 'string', enum: ['tour'] },
+          { type: 'number', minimum: 0, exclusiveMinimum: true },
+        ],
+      },
+    });
+    expect(JSON.stringify(doc)).not.toContain('"const"');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('references a named schema inside a tuple', async () => {
+    const Author = z.object({ name: z.string() });
+    z.globalRegistry.add(Author, { id: 'Author' });
+
+    class TupleDto extends createZodDto(
+      z.object({ pair: z.tuple([z.string(), Author]) }),
+    ) {}
+
+    @Controller()
+    class TupleController {
+      constructor() {}
+
+      @Post()
+      create(@Body() body: TupleDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(TupleController);
+    expect(
+      get(doc, 'components.schemas.TupleDto.properties.pair'),
+    ).toMatchObject({
+      type: 'array',
+      items: {
+        anyOf: [{ type: 'string' }, { $ref: '#/components/schemas/Author' }],
+      },
+    });
+    expect(get(doc, 'components.schemas.Author')).toMatchObject({
+      type: 'object',
+      properties: { name: { type: 'string' } },
+    });
+    expect(JSON.stringify(doc)).not.toContain('prefixItems');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+});
+
 test.each([true, false])(
   'basic request body (cleanUp: %s)',
   async (cleanUp) => {
@@ -65,7 +265,7 @@ test.each([true, false])(
       }),
     );
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -101,7 +301,7 @@ test.each([true, false])(
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -137,7 +337,7 @@ describe('issue#473', () => {
     });
 
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 
   test('nullable fields in OpenAPI 3.1', async () => {
@@ -163,7 +363,7 @@ describe('issue#473', () => {
     });
 
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
 
@@ -207,7 +407,7 @@ test('intersections different types', async () => {
     type: 'object',
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('arrays', async () => {
@@ -271,6 +471,6 @@ test('arrays', async () => {
     }),
   );
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 // sync-tests:end

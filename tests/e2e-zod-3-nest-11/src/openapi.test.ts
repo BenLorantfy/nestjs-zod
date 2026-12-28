@@ -43,7 +43,7 @@ test('unions', async () => {
   });
 
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('intersections', async () => {
@@ -79,7 +79,7 @@ test('intersections', async () => {
     required: ['numPages'],
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test.each([true, false])(
@@ -140,7 +140,7 @@ test.each([true, false])(
       }),
     );
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -176,7 +176,7 @@ test.each([true, false])(
       },
     ]);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   },
 );
 
@@ -203,7 +203,7 @@ test('basic nullable fields', async () => {
     nullable: true,
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
@@ -233,7 +233,7 @@ test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
     },
   });
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('arrays', async () => {
@@ -297,7 +297,7 @@ test('arrays', async () => {
     }),
   );
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('direct array schemas', async () => {
@@ -352,7 +352,7 @@ test('direct array schemas', async () => {
     ),
   ).toEqual('#/components/schemas/BookListDto');
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('throws error if using array DTO for parameters', async () => {

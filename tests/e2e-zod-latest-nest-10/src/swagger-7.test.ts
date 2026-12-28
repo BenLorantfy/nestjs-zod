@@ -38,7 +38,7 @@ describe('issue#371 - optional object properties in @nestjs/swagger version 7', 
     ).not.toHaveProperty('selfRequired');
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
 
-    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
-    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
