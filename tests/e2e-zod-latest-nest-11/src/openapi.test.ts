@@ -170,43 +170,45 @@ test('unions', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
 });
 
-test('converts falsy literals to enum in OpenAPI 3.0', async () => {
-  // `z.literal('')`, `0` and `false` are 2020-12 `const`s too.  Nothing else
-  // in this DTO is 3.1 syntax, so they alone must trigger the conversion
-  class BookDto extends createZodDto(
-    z.object({
-      subtitle: z.literal(''),
-      edition: z.literal(0),
-      archived: z.literal(false),
-    }),
-  ) {}
+describe('issue#505', () => {
+  test('converts falsy literals to enum in OpenAPI 3.0', async () => {
+    // `z.literal('')`, `0` and `false` are 2020-12 `const`s too.  Nothing else
+    // in this DTO is 3.1 syntax, so they alone must trigger the conversion
+    class BookDto extends createZodDto(
+      z.object({
+        subtitle: z.literal(''),
+        edition: z.literal(0),
+        archived: z.literal(false),
+      }),
+    ) {}
 
-  @Controller()
-  class BookController {
-    constructor() {}
+    @Controller()
+    class BookController {
+      constructor() {}
 
-    @Post()
-    createBook(@Body() book: BookDto) {
-      return book;
+      @Post()
+      createBook(@Body() book: BookDto) {
+        return book;
+      }
     }
-  }
 
-  const doc = await getSwaggerDoc(BookController);
-  expect(get(doc, 'components.schemas.BookDto.properties.subtitle')).toEqual({
-    type: 'string',
-    enum: [''],
+    const doc = await getSwaggerDoc(BookController);
+    expect(get(doc, 'components.schemas.BookDto.properties.subtitle')).toEqual({
+      type: 'string',
+      enum: [''],
+    });
+    expect(get(doc, 'components.schemas.BookDto.properties.edition')).toEqual({
+      type: 'number',
+      enum: [0],
+    });
+    expect(get(doc, 'components.schemas.BookDto.properties.archived')).toEqual({
+      type: 'boolean',
+      enum: [false],
+    });
+    expect(JSON.stringify(doc)).not.toContain('"const"');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
   });
-  expect(get(doc, 'components.schemas.BookDto.properties.edition')).toEqual({
-    type: 'number',
-    enum: [0],
-  });
-  expect(get(doc, 'components.schemas.BookDto.properties.archived')).toEqual({
-    type: 'boolean',
-    enum: [false],
-  });
-  expect(JSON.stringify(doc)).not.toContain('"const"');
-  expect(JSON.stringify(doc)).not.toContain(PREFIX);
-  expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
 });
 
 describe('issue#473', () => {
