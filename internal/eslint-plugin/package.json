@@ -15,16 +15,16 @@
     "format:check": "oxfmt --check \"src/**/*.ts\" jest.config.cjs"
   },
   "dependencies": {
-    "typescript": "5.9.3"
+    "typescript": "catalog:"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.2",
-    "@types/node": "^26.6.12",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
     "eslint": "^10.16.0",
-    "jest": "^29.5.0",
+    "jest": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "ts-jest": "^29.4.15"
+    "ts-jest": "catalog:"
   },
   "peerDependencies": {
     "eslint": "^10.0.0"
