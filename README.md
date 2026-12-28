@@ -202,7 +202,7 @@ Alternatively, you can follow the manual setup steps below
 
     </details>
 
-Check out the [example app](./packages/example/) for a full example of how to integrate `nestjs-zod` in your nestjs application
+Check out the [example app](./examples/example/) for a full example of how to integrate `nestjs-zod` in your nestjs application
 
 ## Documentation
 
@@ -580,12 +580,12 @@ If the zod response serialization fails, then `nestjs-zod` will throw a `ZodSeri
 
 You can customize the exception and HTTP response handling `ZodSerializationException` inside an [exception filter](https://docs.nestjs.com/exception-filters)
 
-See the example app [here](/packages/example/src/http-exception.filter.ts) for more information.
+See the example app [here](/examples/example/src/http-exception.filter.ts) for more information.
 
 ### OpenAPI (Swagger) support
 
 > [!NOTE]
-> For additional documentation, follow [Nest.js' Swagger Module Guide](https://docs.nestjs.com/openapi/introduction), or you can see the example application [here](/packages/example/)
+> For additional documentation, follow [Nest.js' Swagger Module Guide](https://docs.nestjs.com/openapi/introduction), or you can see the example application [here](/examples/example/)
 
 If you have `@nestjs/swagger` setup, documentation will automatically be generated for:
 - Request bodies, if you use `@Body() body: MyDto`
@@ -693,7 +693,7 @@ class BookController {
   }
 }
 ```
-See the example app [here](/packages/example/src/people/people.dto.ts) for a full example.
+See the example app [here](/examples/example/src/people/people.dto.ts) for a full example.
 
 #### Metadata
 Fields set with [`.meta()`](https://zod.dev/metadata) are added to the schema in the OpenAPI document.  This can be used to add descriptions, examples, etc. that are displayed in SwaggerUI:

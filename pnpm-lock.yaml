@@ -71,60 +71,7 @@ importers:
 
   .: {}
 
-  internal/eslint-plugin:
-    dependencies:
-      typescript:
-        specifier: 'catalog:'
-        version: 5.9.3
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      eslint:
-        specifier: ^10.17.0
-        version: 10.17.0(jiti@2.7.0)
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.85.0
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.100.0(oxlint-tsgolint@7.1.2000)
-      tsrs:
-        specifier: 'catalog:'
-        version: 7.1.0
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0))
-
-  packages/cli:
-    dependencies:
-      enquirer:
-        specifier: ^2.4.1
-        version: 2.4.1
-      jscodeshift:
-        specifier: ^17.4.1
-        version: 17.4.1(@babel/preset-env@7.26.0(@babel/core@7.27.1))
-    devDependencies:
-      '@arethetypeswrong/cli':
-        specifier: 'catalog:'
-        version: 0.18.6
-      '@types/jscodeshift':
-        specifier: ^17.3.0
-        version: 17.3.0
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.85.0
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.100.0(oxlint-tsgolint@7.1.2000)
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-
-  packages/example:
+  examples/example:
     dependencies:
       '@nestjs/common':
         specifier: ^11.2.15
@@ -143,7 +90,7 @@ importers:
         version: 5.3.0
       nestjs-zod:
         specifier: workspace:*
-        version: link:../nestjs-zod
+        version: link:../../packages/nestjs-zod
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -206,7 +153,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0))
 
-  packages/example-dual-zods:
+  examples/example-dual-zods:
     dependencies:
       '@nestjs/common':
         specifier: ^11.2.15
@@ -222,7 +169,7 @@ importers:
         version: 11.4.8(@nestjs/common@11.2.15(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.15)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)
       nestjs-zod:
         specifier: workspace:*
-        version: link:../nestjs-zod
+        version: link:../../packages/nestjs-zod
       reflect-metadata:
         specifier: ^0.2.0
         version: 0.2.2
@@ -282,7 +229,7 @@ importers:
         specifier: 4.5.0
         version: 4.5.0
 
-  packages/example-esm:
+  examples/example-esm:
     dependencies:
       '@nestjs/common':
         specifier: ^11.2.15
@@ -298,7 +245,7 @@ importers:
         version: 11.4.8(@nestjs/common@11.2.15(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.15)(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)
       nestjs-zod:
         specifier: workspace:*
-        version: link:../nestjs-zod
+        version: link:../../packages/nestjs-zod
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -360,6 +307,59 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0))
+
+  internal/eslint-plugin:
+    dependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      eslint:
+        specifier: ^10.17.0
+        version: 10.17.0(jiti@2.7.0)
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.85.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0))
+
+  packages/cli:
+    dependencies:
+      enquirer:
+        specifier: ^2.4.1
+        version: 2.4.1
+      jscodeshift:
+        specifier: ^17.4.1
+        version: 17.4.1(@babel/preset-env@7.26.0(@babel/core@7.27.1))
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: 'catalog:'
+        version: 0.18.6
+      '@types/jscodeshift':
+        specifier: ^17.3.0
+        version: 17.3.0
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.85.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
 
   packages/nestjs-zod:
     devDependencies:

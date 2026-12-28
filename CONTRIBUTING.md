@@ -30,13 +30,14 @@ This repository is a monorepo:
 
 ```bash
 nestjs-zod/
-├── packages/               # Published packages and example apps
+├── packages/               # Published packages
 │   ├── cli/                # CLI that sets up nestjs-zod in an app
-│   ├── example/            # Basic example app
-│   ├── example-dual-zods/  # Example app that uses both zod v3 and v4
-│   ├── example-esm/        # Example app that uses ES modules
 │   ├── nestjs-zod/         # The main package
 │   └── z/                  # Deprecated, should not need any changes
+├── examples/               # Example apps
+│   ├── example/            # Basic example app
+│   ├── example-dual-zods/  # Example app that uses both zod v3 and v4
+│   └── example-esm/        # Example app that uses ES modules
 ├── tests/                  # Tests nestjs-zod against real versions of zod and NestJS
 │   ├── e2e-zod-3-nest-{11,latest}/       # zod 3
 │   ├── e2e-zod-4.0.0-nest-{11,latest}/   # Oldest zod 4, and its zod/mini
