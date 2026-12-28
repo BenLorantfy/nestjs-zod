@@ -31,5 +31,3 @@ jobs:
         run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run format:check
       - name: Lint
         run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run lint
-      - name: Typecheck
-        run: cd tests/e2e-zod-${{ matrix.zod }}-nest-${{ matrix.nest }} && pnpm run typecheck

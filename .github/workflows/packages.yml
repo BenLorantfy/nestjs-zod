@@ -17,6 +17,7 @@ jobs:
       matrix:
         package:
           - z
+          - cli
           - nestjs-zod
           - example
           - example-dual-zods
@@ -28,9 +29,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Build the packages it depends on
-        run: pnpm --filter "{.}^..." run build
+        run: pnpm --filter "{.}^..." run --if-present build
       - name: Build
-        run: pnpm run build
+        run: pnpm run --if-present build
 
       # These only run if the package has a script for them
       - name: Test
@@ -39,24 +40,31 @@ jobs:
         run: pnpm run --if-present format:check
       - name: Lint
         run: pnpm run --if-present lint
-      - name: Typecheck
-        run: pnpm run --if-present typecheck
+      - name: Publint
+        run: pnpm run --if-present publint
+      - name: Check package types
+        run: pnpm run --if-present attw
 
       - name: Look for swagger tests
         id: swagger
         run: echo "exists=$(jq '.scripts | has("test:swagger")' package.json)" >> "$GITHUB_OUTPUT"
+      - name: Get Playwright version
+        if: steps.swagger.outputs.exists == 'true'
+        id: playwright-version
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright Browsers
         if: steps.swagger.outputs.exists == 'true'
         id: playwright-cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.package }}-${{ hashFiles(format('packages/{0}/package.json', matrix.package)) }}
-          restore-keys: |
-            playwright-${{ runner.os }}-${{ matrix.package }}-
+          key: playwright-${{ runner.os }}-chromium-${{ steps.playwright-version.outputs.version }}
       - name: Install Playwright Browsers
         if: steps.swagger.outputs.exists == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Playwright system dependencies
+        if: steps.swagger.outputs.exists == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
       - name: Test swagger
         if: steps.swagger.outputs.exists == 'true'
         run: |

@@ -1,6 +1,6 @@
 import { RuleTester } from 'eslint';
 import { join } from 'path';
-import { requireFileCopies } from './require-file-copies';
+import { requireFileCopies } from './require-file-copies.ts';
 
 const fixture = (name: string) =>
   join(__dirname, '../../fixtures/latest/src', name);

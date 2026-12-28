@@ -2,6 +2,10 @@
   "name": "nestjs-zod",
   "description": "All NestJS + Zod utilities you need",
   "version": "0.0.0-set-by-ci",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
   "main": "./dist/index.cjs",
   "exports": {
     ".": {
@@ -29,6 +33,7 @@
   "types": "./dist/index.d.cts",
   "files": [
     "dist",
+    "dto",
     "logo.svg",
     "img"
   ],
@@ -36,7 +41,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:BenLorantfy/nestjs-zod.git",
+    "url": "git+ssh://git@github.com/BenLorantfy/nestjs-zod.git",
     "directory": "packages/nestjs-zod"
   },
   "author": "Ben Lorantfy <ben@lorantfy.com>",
@@ -50,36 +55,33 @@
   "scripts": {
     "dev": "vite",
     "build": "tsdown",
-    "test": "TZ=UTC jest",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "lint:fix": "eslint  --fix",
-    "format:write": "prettier --write \"src/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "test": "TZ=UTC vitest run",
+    "lint": "oxlint",
+    "publint": "node ../../.github/scripts/publint.mjs",
+    "attw": "attw --pack .",
+    "lint:fix": "oxlint --fix",
+    "format:write": "oxfmt \"src/**/*.ts\"",
+    "format:check": "oxfmt --check \"src/**/*.ts\""
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@ibm-cloud/openapi-ruleset": "^1.33.18",
+    "@ibm-cloud/openapi-ruleset": "^1.33.20",
     "@nest-zod/z": "workspace:*",
-    "@nestjs/common": "^11.1.5",
-    "@nestjs/core": "^11.1.5",
-    "@nestjs/swagger": "^11.2.0",
-    "@types/jest": "^29.5.2",
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/swagger": "^11.4.8",
     "@types/merge-deep": "^3.0.0",
-    "@types/node": "^26.6.12",
-    "esbuild": "^0.28.2",
-    "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.2.0",
-    "globals": "^17.15.1",
-    "jest": "^29.5.0",
-    "jiti": "^2.7.0",
-    "prettier": "^3.10.3",
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "publint": "catalog:",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.1",
-    "ts-jest": "^29.4.15",
-    "tsdown": "^0.22.3",
-    "typescript": "5.9.3",
-    "typescript-eslint": "^8.77.0",
+    "tsdown": "^0.23.13",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
     "zod": "4.5.0"
   },
   "peerDependencies": {

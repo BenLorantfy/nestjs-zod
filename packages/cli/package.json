@@ -3,14 +3,26 @@
     "description": "CLI for nestjs-zod",
     "version": "1.0.4",
     "type": "commonjs",
+    "scripts": {
+        "lint": "oxlint",
+        "publint": "node ../../.github/scripts/publint.mjs",
+        "attw": "attw --pack .",
+        "lint:fix": "oxlint --fix",
+        "format:write": "oxfmt \"*.js\"",
+        "format:check": "oxfmt --check \"*.js\""
+    },
     "devDependencies": {
-        "@types/jscodeshift": "^17.3.0"
+        "@arethetypeswrong/cli": "catalog:",
+        "@types/jscodeshift": "^17.3.0",
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
+        "publint": "catalog:"
     },
     "bin": {
         "nestjs-zod-cli": "index.js"
     },
     "dependencies": {
         "enquirer": "^2.4.1",
-        "jscodeshift": "^17.3.0"
+        "jscodeshift": "^17.4.1"
     }
 }

@@ -43,7 +43,7 @@ nestjs-zod/
 │   ├── e2e-zod-latest-nest-{11,latest}/  # Latest zod, and its zod/mini
 │   └── e2e-zod-*-nest-10/                # Only test version 7 of @nestjs/swagger
 └── internal/               # Tools that are only used in this repo
-    └── eslint-plugin/      # Lint rules that copy tests between the packages in tests
+    └── eslint-plugin/      # Oxlint rules that copy tests between the packages in tests
 ```
 
 ### Tests
@@ -54,7 +54,7 @@ Tests that use `nestjs-zod` in an app, or that should run on several versions of
 - zod: `latest`, `4.0.0` (the oldest version of zod 4) and `3`. The first two also test `zod/mini`
 - NestJS: `latest`, `11` and `10`. The packages for `10` only have a test for version 7 of `@nestjs/swagger`
 
-Tests are written in `e2e-zod-latest-nest-latest`, and copied to the other packages by our ESLint plugin.
+Tests are written in `e2e-zod-latest-nest-latest`, and copied to the other packages by our Oxlint plugin.
 
 Unit tests for internal functions live next to the code in `packages/nestjs-zod/src`.
 

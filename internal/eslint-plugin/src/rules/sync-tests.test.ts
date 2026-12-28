@@ -1,6 +1,6 @@
 import { RuleTester } from 'eslint';
 import { join } from 'path';
-import { syncTests } from './sync-tests';
+import { syncTests } from './sync-tests.ts';
 
 const filename = join(__dirname, '../../fixtures/v3/src/copy.test.ts');
 const FROM = '../../latest/src/books.test.ts';

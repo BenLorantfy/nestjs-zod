@@ -1,9 +1,9 @@
 import type { Rule } from 'eslint';
 import { existsSync, readFileSync } from 'fs';
 import { basename, dirname, resolve } from 'path';
-import { findPackageRoot } from '../find-package-root';
-import { type Block, parseBlocks, removeMarkers } from '../parse-blocks';
-import { parseTests, renderTests } from '../parse-tests';
+import { findPackageRoot } from '../find-package-root.ts';
+import { type Block, parseBlocks, removeMarkers } from '../parse-blocks.ts';
+import { parseTests, renderTests } from '../parse-tests.ts';
 
 /**
  * Fills the blocks between `// sync-tests:start` and `// sync-tests:end` with

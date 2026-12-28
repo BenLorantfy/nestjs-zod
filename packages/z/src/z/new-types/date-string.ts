@@ -7,61 +7,61 @@ import {
   ZodParsedType,
   ZodType,
   ZodTypeDef,
-} from 'zod/v3'
+} from 'zod/v3';
 import {
   addIssueToContext,
   DateStringDayType,
   DateStringDirection,
   DateStringFormat,
-} from '../issues'
+} from '../issues';
 import {
   ErrorMessage,
   findCheck,
   normalizeErrorMessage,
   processCreateParams,
   RawCreateParams,
-} from '../shared'
-import { ZodFirstPartyTypeKindExtended } from '../type-names'
+} from '../shared';
+import { ZodFirstPartyTypeKindExtended } from '../type-names';
 
 type ZodIsoDateCheck =
   | {
-      kind: 'format'
-      value: DateStringFormat
-      regex: RegExp
-      message?: string
+      kind: 'format';
+      value: DateStringFormat;
+      regex: RegExp;
+      message?: string;
     }
   | { kind: 'direction'; direction: DateStringDirection; message?: string }
   | { kind: 'day-type'; type: DateStringDayType; message?: string }
   | { kind: 'minYear'; value: number; message?: string }
-  | { kind: 'maxYear'; value: number; message?: string }
+  | { kind: 'maxYear'; value: number; message?: string };
 
 export interface ZodDateStringDef extends ZodTypeDef {
-  checks: ZodIsoDateCheck[]
-  typeName: ZodFirstPartyTypeKindExtended.ZodDateString
+  checks: ZodIsoDateCheck[];
+  typeName: ZodFirstPartyTypeKindExtended.ZodDateString;
 }
 
 const formatToRegex: Record<DateStringFormat, RegExp> = {
-  'date': /^\d{4}-\d{2}-\d{2}$/,
+  date: /^\d{4}-\d{2}-\d{2}$/,
   'date-time':
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(|\.\d{3})(Z|[+-]\d{2}:\d{2})$/,
-}
+};
 
 export class ZodDateString extends ZodType<string, ZodDateStringDef> {
   _parse(input: ParseInput): ParseReturnType<string> {
-    const parsedType = this._getType(input)
-    const context = this._getOrReturnCtx(input)
+    const parsedType = this._getType(input);
+    const context = this._getOrReturnCtx(input);
 
     if (parsedType !== ZodParsedType.string) {
       addIssueToContext(context, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.string,
         received: context.parsedType,
-      })
+      });
 
-      return INVALID
+      return INVALID;
     }
 
-    const date = new Date(input.data)
+    const date = new Date(input.data);
 
     if (Number.isNaN(date.getTime())) {
       addIssueToContext(context, {
@@ -72,17 +72,17 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
           isNestJsZod: true,
           code: 'invalid_date_string',
         },
-      })
+      });
 
-      return INVALID
+      return INVALID;
     }
 
-    const status = new ParseStatus()
+    const status = new ParseStatus();
 
     for (const check of this._def.checks) {
       if (check.kind === 'format') {
-        const valid = check.regex.test(input.data)
-        if (valid) continue
+        const valid = check.regex.test(input.data);
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.custom,
@@ -92,17 +92,17 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
             code: 'invalid_date_string_format',
             expected: check.value,
           },
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'direction') {
         const conditions: Record<DateStringDirection, boolean> = {
           past: date < new Date(),
           future: date > new Date(),
-        }
+        };
 
-        const valid = conditions[check.direction]
-        if (valid) continue
+        const valid = conditions[check.direction];
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.custom,
@@ -112,18 +112,18 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
             code: 'invalid_date_string_direction',
             expected: check.direction,
           },
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'day-type') {
-        const day = date.getDay()
+        const day = date.getDay();
 
         const conditions: Record<DateStringDayType, boolean> = {
           weekDay: day !== 0 && day !== 6,
           weekend: day === 0 || day === 6,
-        }
-        const valid = conditions[check.type]
-        if (valid) continue
+        };
+        const valid = conditions[check.type];
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.custom,
@@ -133,12 +133,12 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
             code: 'invalid_date_string_day',
             expected: check.type,
           },
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'minYear') {
-        const valid = date.getFullYear() >= check.value
-        if (valid) continue
+        const valid = date.getFullYear() >= check.value;
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.too_small,
@@ -146,12 +146,12 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
           minimum: check.value,
           inclusive: true,
           message: check.message,
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'maxYear') {
-        const valid = date.getFullYear() <= check.value
-        if (valid) continue
+        const valid = date.getFullYear() <= check.value;
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.too_big,
@@ -159,13 +159,13 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
           maximum: check.value,
           inclusive: true,
           message: check.message,
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       }
     }
 
-    return { status: status.value, value: input.data }
+    return { status: status.value, value: input.data };
   }
 
   _replaceCheck(check: ZodIsoDateCheck) {
@@ -174,7 +174,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       checks: this._def.checks
         .filter((item) => item.kind !== check.kind)
         .concat(check),
-    })
+    });
   }
 
   static create = (params?: RawCreateParams): ZodDateString => {
@@ -188,8 +188,8 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       ],
       typeName: ZodFirstPartyTypeKindExtended.ZodDateString,
       ...processCreateParams(params),
-    })
-  }
+    });
+  };
 
   format(format: DateStringFormat, message?: ErrorMessage) {
     return this._replaceCheck({
@@ -197,7 +197,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       value: format,
       regex: formatToRegex[format],
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   past(message?: ErrorMessage) {
@@ -205,7 +205,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'direction',
       direction: 'past',
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   future(message?: ErrorMessage) {
@@ -213,7 +213,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'direction',
       direction: 'future',
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   weekDay(message?: ErrorMessage) {
@@ -221,7 +221,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'day-type',
       type: 'weekDay',
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   weekend(message?: ErrorMessage) {
@@ -229,7 +229,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'day-type',
       type: 'weekend',
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   minYear(year: number, message?: ErrorMessage) {
@@ -237,7 +237,7 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'minYear',
       value: year,
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   maxYear(year: number, message?: ErrorMessage) {
@@ -245,40 +245,40 @@ export class ZodDateString extends ZodType<string, ZodDateStringDef> {
       kind: 'maxYear',
       value: year,
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   cast() {
-    return this.transform((string) => new Date(string))
+    return this.transform((string) => new Date(string));
   }
 
   get format_() {
-    return findCheck(this._def.checks, 'format')
+    return findCheck(this._def.checks, 'format');
   }
 
   get isPast() {
-    return findCheck(this._def.checks, 'direction')?.direction === 'past'
+    return findCheck(this._def.checks, 'direction')?.direction === 'past';
   }
 
   get isFuture() {
-    return findCheck(this._def.checks, 'direction')?.direction === 'future'
+    return findCheck(this._def.checks, 'direction')?.direction === 'future';
   }
 
   get isWeekDay() {
-    return findCheck(this._def.checks, 'day-type')?.type === 'weekDay'
+    return findCheck(this._def.checks, 'day-type')?.type === 'weekDay';
   }
 
   get isWeekend() {
-    return findCheck(this._def.checks, 'day-type')?.type === 'weekend'
+    return findCheck(this._def.checks, 'day-type')?.type === 'weekend';
   }
 
   get minYear_() {
-    return findCheck(this._def.checks, 'minYear')
+    return findCheck(this._def.checks, 'minYear');
   }
 
   get maxYear_() {
-    return findCheck(this._def.checks, 'maxYear')
+    return findCheck(this._def.checks, 'maxYear');
   }
 }
 
-export const dateString = ZodDateString.create
+export const dateString = ZodDateString.create;

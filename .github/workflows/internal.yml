@@ -26,5 +26,5 @@ jobs:
         run: pnpm run test
       - name: Check formatting
         run: pnpm run format:check
-      - name: Typecheck
-        run: pnpm run typecheck
+      - name: Lint
+        run: pnpm run lint

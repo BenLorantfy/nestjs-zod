@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { parseBlocks } from './parse-blocks';
+import { parseBlocks } from './parse-blocks.ts';
 
 /**
  * A test, together with the `// sync-tests:copy-to ...` tag that says which other versions

@@ -6,11 +6,12 @@
     "lib": ["esnext"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "typeRoots": ["./node_modules/@types"]
+    "types": ["node", "vitest/globals"]
   },
   "include": ["src"]
 }
