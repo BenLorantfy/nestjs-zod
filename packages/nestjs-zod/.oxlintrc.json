@@ -1,17 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript"],
-  "categories": {
-    "correctness": "error"
-  },
+  "extends": ["../../.oxlintrc.json"],
+  "plugins": [],
   "env": {
     "node": true
   },
-  "ignorePatterns": ["dist/**"],
-  "rules": {
-    "no-unused-vars": [
-      "error",
-      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
-    ]
-  }
+  "ignorePatterns": ["dist/**"]
 }
