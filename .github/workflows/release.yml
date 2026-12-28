@@ -17,13 +17,15 @@ permissions:
 jobs:
   packages:
     uses: ./.github/workflows/packages.yml
+  examples:
+    uses: ./.github/workflows/examples.yml
   internal:
     uses: ./.github/workflows/internal.yml
   e2e:
     uses: ./.github/workflows/e2e.yml
 
   publish-npm:
-    needs: [packages, internal, e2e]
+    needs: [packages, examples, internal, e2e]
     runs-on: ubuntu-latest
     permissions:
       id-token: write  # Required for OIDC
@@ -59,7 +61,7 @@ jobs:
       - name: Copy README from root of project to nestjs-zod
         run: |
           cp README.md packages/nestjs-zod
-          sed -i 's/\/packages\/example/\.\.\/example/g' packages/nestjs-zod/README.md
+          sed -i -E 's|\.?/examples/example|../../examples/example|g' packages/nestjs-zod/README.md
 
       - name: Publish to NPM
         run: cd packages/nestjs-zod && npm publish

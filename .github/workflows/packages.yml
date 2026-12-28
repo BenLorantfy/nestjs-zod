@@ -19,9 +19,6 @@ jobs:
           - z
           - cli
           - nestjs-zod
-          - example
-          - example-dual-zods
-          - example-esm
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -44,29 +41,3 @@ jobs:
         run: pnpm run --if-present publint
       - name: Check package types
         run: pnpm run --if-present attw
-
-      - name: Look for swagger tests
-        id: swagger
-        run: echo "exists=$(jq '.scripts | has("test:swagger")' package.json)" >> "$GITHUB_OUTPUT"
-      - name: Get Playwright version
-        if: steps.swagger.outputs.exists == 'true'
-        id: playwright-version
-        run: echo "version=$(pnpm exec playwright --version | awk '{print $NF}')" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright Browsers
-        if: steps.swagger.outputs.exists == 'true'
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-chromium-${{ steps.playwright-version.outputs.version }}
-      - name: Install Playwright Browsers
-        if: steps.swagger.outputs.exists == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Install Playwright system dependencies
-        if: steps.swagger.outputs.exists == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
-      - name: Test swagger
-        if: steps.swagger.outputs.exists == 'true'
-        run: |
-          pnpm run start &
-          pnpm run test:swagger

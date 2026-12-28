@@ -9,6 +9,8 @@ on:
 jobs:
   packages:
     uses: ./.github/workflows/packages.yml
+  examples:
+    uses: ./.github/workflows/examples.yml
   internal:
     uses: ./.github/workflows/internal.yml
   e2e:
@@ -17,7 +19,7 @@ jobs:
   # This is the required check on `main`, so it needs to include every job above
   check-results:
     runs-on: ubuntu-latest
-    needs: [packages, internal, e2e]
+    needs: [packages, examples, internal, e2e]
     # Without this the job is skipped when another job fails, and GitHub treats
     # a skipped check as passed
     if: always()
