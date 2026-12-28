@@ -1,7 +1,7 @@
 import type { ESLint } from 'eslint';
-import { requireFileCopies } from './rules/require-file-copies';
-import { requireVersionTag } from './rules/require-version-tag';
-import { syncTests } from './rules/sync-tests';
+import { requireFileCopies } from './rules/require-file-copies.ts';
+import { requireVersionTag } from './rules/require-version-tag.ts';
+import { syncTests } from './rules/sync-tests.ts';
 
 const plugin: ESLint.Plugin = {
   meta: { name: '@nest-zod/eslint-plugin' },

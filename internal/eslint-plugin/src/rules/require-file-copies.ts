@@ -1,8 +1,8 @@
 import type { Rule } from 'eslint';
 import { existsSync, readFileSync } from 'fs';
 import { basename, dirname, relative, resolve, sep } from 'path';
-import { findPackageRoot } from '../find-package-root';
-import { parseBlocks } from '../parse-blocks';
+import { findPackageRoot } from '../find-package-root.ts';
+import { parseBlocks } from '../parse-blocks.ts';
 
 interface Options {
   /**

@@ -1,6 +1,6 @@
 {
   "name": "@nest-zod/eslint-plugin",
-  "description": "Internal ESLint rules that keep the tests in `tests/*` in sync",
+  "description": "Internal lint rules that keep the tests in `tests/*` in sync",
   "version": "0.0.0",
   "private": true,
   "main": "./src/index.ts",
@@ -8,8 +8,8 @@
   "scripts": {
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "format:write": "prettier --write \"src/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "format:write": "oxfmt \"src/**/*.ts\"",
+    "format:check": "oxfmt --check \"src/**/*.ts\""
   },
   "dependencies": {
     "typescript": "5.9.3"
@@ -19,7 +19,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.16.0",
     "jest": "^29.5.0",
-    "prettier": "^3.10.3",
+    "oxfmt": "catalog:",
     "ts-jest": "^29.4.15"
   },
   "peerDependencies": {

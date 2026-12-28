@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "jsPlugins": [
+    { "name": "@nest-zod", "specifier": "@nest-zod/eslint-plugin" }
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "node": true
+  },
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "@nest-zod/sync-tests": "error"
+      }
+    },
+    {
+      "files": ["src/**/*.test.ts"],
+      "excludeFiles": ["src/versions.test.ts"],
+      "rules": {
+        "@nest-zod/require-version-tag": [
+          "error",
+          {
+            "versions": {
+              "3": "../e2e-zod-3-nest-10",
+              "4.0.0": "../e2e-zod-4.0.0-nest-10"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { RuleTester } from 'eslint';
 import { join } from 'path';
-import { requireVersionTag } from './require-version-tag';
+import { requireVersionTag } from './require-version-tag.ts';
 
 const filename = join(__dirname, '../../fixtures/latest/src/books.test.ts');
 const options = [
