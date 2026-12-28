@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+
+jobs:
+  packages:
+    uses: ./.github/workflows/packages.yml
+  internal:
+    uses: ./.github/workflows/internal.yml
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+
+  # This is the required check on `main`, so it needs to include every job above
+  check-results:
+    runs-on: ubuntu-latest
+    needs: [packages, internal, e2e]
+    # Without this the job is skipped when another job fails, and GitHub treats
+    # a skipped check as passed
+    if: always()
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Summarize the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          gh api --paginate "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100" \
+            --jq '.jobs[]' | node .github/scripts/ci-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Check that every job passed
+        run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+
+  merge-if-dependabot-pr:
+    runs-on: ubuntu-latest
+    needs: check-results
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge if dependabot PR
+        run: gh pr merge --squash "$PR_URL"
+        env:
+          PR_URL: ${{github.event.pull_request.html_url}}
+          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+      # - name: Get current date
+      #   if: github.head_ref == 'v5'
+      #   id: date
+      #   run: echo "date=$(date -u +'%Y%m%dT%H%M%S')" >> $GITHUB_OUTPUT
+      # - name: Set beta version
+      #   if: github.head_ref == 'v5'
+      #   uses: reedyuk/npm-version@1.1.1
+      #   with:
+      #     version: 5.0.0-beta.${{ steps.date.outputs.date }}
+      #     package: 'packages/nestjs-zod'
+      # - name: Publish beta version
+      #   if: github.head_ref == 'v5'
+      #   env:
+      #     NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      #   run: |
+      #     cd packages/nestjs-zod
+      #     npm config set //registry.npmjs.org/:_authToken $NPM_TOKEN
+      #     npm publish --tag next
+
