@@ -45,6 +45,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "supertest": "catalog:",
+    "tsrs": "catalog:",
     "typescript": "catalog:",
     "unplugin-swc": "catalog:",
     "vite": "catalog:",

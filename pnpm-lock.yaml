@@ -190,6 +190,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -260,6 +263,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -339,6 +345,9 @@ importers:
       supertest:
         specifier: 'catalog:'
         version: 7.3.2
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -450,6 +459,9 @@ importers:
       tsdown:
         specifier: ^0.23.13
         version: 0.23.13(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsrs@7.1.0)(typescript@5.9.3)(unrun@0.2.37(synckit@0.11.13))
+      tsrs:
+        specifier: 'catalog:'
+        version: 7.1.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "extends": ["../../.oxlintrc.json"],
+  "options": {
+    "typeAware": false,
+    "typeCheck": false
+  },
   "plugins": [],
   "env": {
     "node": true

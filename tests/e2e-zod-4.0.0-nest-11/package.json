@@ -6,7 +6,6 @@
     "test": "TZ=UTC vitest run",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "typecheck": "tsrs --noEmit",
     "format:write": "oxfmt \"src/**/*.ts\"",
     "format:check": "oxfmt --check \"src/**/*.ts\""
   },

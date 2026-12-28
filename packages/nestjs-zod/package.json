@@ -59,7 +59,6 @@
     "lint": "oxlint",
     "publint": "node ../../.github/scripts/publint.mjs",
     "attw": "attw --pack .",
-    "typecheck": "tsrs --noEmit",
     "lint:fix": "oxlint --fix",
     "format:write": "oxfmt \"src/**/*.ts\"",
     "format:check": "oxfmt --check \"src/**/*.ts\""

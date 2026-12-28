@@ -1,5 +1,9 @@
 {
   "plugins": ["typescript"],
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  },
   "categories": {
     "correctness": "error"
   },

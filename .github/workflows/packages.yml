@@ -40,8 +40,6 @@ jobs:
         run: pnpm run --if-present format:check
       - name: Lint
         run: pnpm run --if-present lint
-      - name: Typecheck
-        run: pnpm run --if-present typecheck
       - name: Publint
         run: pnpm run --if-present publint
       - name: Check package types

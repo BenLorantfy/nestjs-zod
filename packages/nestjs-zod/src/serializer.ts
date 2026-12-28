@@ -75,7 +75,7 @@ export function createZodSerializerInterceptor({
             if (isZodDto(schemaOrDto)) {
               if (schemaOrDto.codec) {
                 assert(
-                  arrSchema.encode,
+                  typeof arrSchema.encode === 'function',
                   'Schema does not have an encode method',
                 );
 
@@ -112,7 +112,7 @@ export function createZodSerializerInterceptor({
           if (isZodDto(responseSchema)) {
             if (responseSchema.codec) {
               assert(
-                responseSchema.schema.encode,
+                typeof responseSchema.schema.encode === 'function',
                 'Schema does not have an encode method',
               );
 

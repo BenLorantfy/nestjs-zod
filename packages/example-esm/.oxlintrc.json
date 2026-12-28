@@ -1,9 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "extends": ["../../.oxlintrc.json"],
-  "options": {
-    "typeAware": true
-  },
   "env": {
     "vitest": true,
     "node": true
