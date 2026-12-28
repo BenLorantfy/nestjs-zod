@@ -1,0 +1,20 @@
+feature:
+  - head-branch: ['^feature/', '^feat/']
+refactor:
+  - head-branch: ['^refactor/']
+fix:
+  - head-branch: ['^fix/', '^bugfix/', '^hotfix/']
+style:
+  - head-branch: ['^style/']
+chore:
+  - head-branch: ['^chore/']
+dependencies:
+  - head-branch: ['^deps/']
+ci:
+  - head-branch: ['^ci/']
+documentation:
+  - head-branch: ['^docs/']
+tests:
+  - head-branch: ['^tests/']
+optimization:
+  - head-branch: ['^optimization/']

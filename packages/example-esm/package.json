@@ -14,15 +14,16 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "oxlint \"{src,swagger-tests}/**/*.ts\" playwright.config.ts",
-    "lint:fix": "oxlint --fix \"{src,swagger-tests}/**/*.ts\" playwright.config.ts",
+    "lint": "oxlint \"{src,swagger-tests}/**/*.ts\" playwright.config.ts vitest.config.mts",
+    "lint:fix": "oxlint --fix \"{src,swagger-tests}/**/*.ts\" playwright.config.ts vitest.config.mts",
+    "test": "vitest run",
     "test:swagger": "playwright test"
   },
   "dependencies": {
-    "@nestjs/common": "^11.0.1",
-    "@nestjs/core": "^11.0.1",
-    "@nestjs/platform-express": "^11.0.1",
-    "@nestjs/swagger": "^11.2.3",
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/platform-express": "^11.2.15",
+    "@nestjs/swagger": "^11.4.8",
     "nestjs-zod": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -31,7 +32,7 @@
   "devDependencies": {
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
-    "@nestjs/testing": "^11.1.28",
+    "@nestjs/testing": "^11.2.15",
     "@playwright/test": "catalog:",
     "@swc/cli": "^0.8.2",
     "@swc/core": "catalog:",
@@ -41,8 +42,9 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "supertest": "catalog:",
-    "tsrs": "catalog:",
     "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

@@ -15,7 +15,6 @@ catalog:
   '@types/node': ^26.6.12
   '@types/supertest': ^7.2.1
   '@vitest/coverage-v8': ^5.1.2
-  esbuild: ^0.28.2
   oxfmt: ^0.85.0
   oxlint: ^1.100.0
   publint: ^0.3.25
