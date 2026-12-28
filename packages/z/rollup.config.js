@@ -1,24 +1,21 @@
-import { defineConfig } from 'rollup'
-import dts from 'rollup-plugin-dts'
-import esbuild from 'rollup-plugin-esbuild'
-import bundleSize from 'rollup-plugin-bundle-size'
-import copy from 'rollup-plugin-copy'
-import { terser } from 'rollup-plugin-terser'
+import { defineConfig } from 'rollup';
+import dts from 'rollup-plugin-dts';
+import esbuild from 'rollup-plugin-esbuild';
+import bundleSize from 'rollup-plugin-bundle-size';
+import copy from 'rollup-plugin-copy';
+import { terser } from 'rollup-plugin-terser';
 
-const src = (file) => `src/${file}`
-const dist = (file) => `dist/${file}`
-const root = (file) => `${file}`
+const src = (file) => `src/${file}`;
+const dist = (file) => `dist/${file}`;
+const root = (file) => `${file}`;
 
 const bundle = (input, config) =>
   defineConfig({
     ...config,
     input,
     external: (id) => !/^[./]/.test(id),
-    plugins: [
-      ...(config.plugins || []),
-      bundleSize()
-    ]
-  })
+    plugins: [...(config.plugins || []), bundleSize()],
+  });
 
 const config = defineConfig([
   bundle(src('frontend/index.ts'), {
@@ -68,8 +65,9 @@ const config = defineConfig([
           {
             src: './z.d.ts',
             dest: 'dist',
-            transform: (contents) => contents.toString().replaceAll('./dist', '.'),
-          }
+            transform: (contents) =>
+              contents.toString().replaceAll('./dist', '.'),
+          },
         ],
       }),
     ],
@@ -79,7 +77,7 @@ const config = defineConfig([
         format: 'es',
       },
     ],
-  })
-])
+  }),
+]);
 
-export default config
+export default config;

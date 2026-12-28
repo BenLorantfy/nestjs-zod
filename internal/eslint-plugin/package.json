@@ -9,8 +9,10 @@
   "scripts": {
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "format:write": "oxfmt \"src/**/*.ts\"",
-    "format:check": "oxfmt --check \"src/**/*.ts\""
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format:write": "oxfmt \"src/**/*.ts\" jest.config.cjs",
+    "format:check": "oxfmt --check \"src/**/*.ts\" jest.config.cjs"
   },
   "dependencies": {
     "typescript": "5.9.3"
@@ -21,6 +23,7 @@
     "eslint": "^10.16.0",
     "jest": "^29.5.0",
     "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "ts-jest": "^29.4.15"
   },
   "peerDependencies": {

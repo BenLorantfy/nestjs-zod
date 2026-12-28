@@ -41,6 +41,9 @@ importers:
       oxfmt:
         specifier: 'catalog:'
         version: 0.85.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
       ts-jest:
         specifier: ^29.4.15
         version: 29.4.15(@babel/core@7.28.5)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.28.5))(esbuild@0.28.2)(jest-util@29.7.0)(jest@29.7.0(@types/node@26.6.12)(ts-node@10.9.2(@swc/core@1.16.32)(@types/node@26.6.12)(typescript@5.9.3)))(typescript@5.9.3)
@@ -57,6 +60,12 @@ importers:
       '@types/jscodeshift':
         specifier: ^17.3.0
         version: 17.3.0
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.85.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
 
   packages/example:
     dependencies:
@@ -405,6 +414,12 @@ importers:
       jest:
         specifier: ^29.5.0
         version: 29.7.0(@types/node@26.6.12)(ts-node@10.9.2(@swc/core@1.16.32)(@types/node@26.6.12)(typescript@5.9.3))
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.85.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
       reflect-metadata:
         specifier: ^0.2.0
         version: 0.2.2

@@ -17,6 +17,7 @@ jobs:
       matrix:
         package:
           - z
+          - cli
           - nestjs-zod
           - example
           - example-dual-zods
@@ -28,9 +29,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Build the packages it depends on
-        run: pnpm --filter "{.}^..." run build
+        run: pnpm --filter "{.}^..." run --if-present build
       - name: Build
-        run: pnpm run build
+        run: pnpm run --if-present build
 
       # These only run if the package has a script for them
       - name: Test

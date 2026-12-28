@@ -33,7 +33,11 @@
   "scripts": {
     "dev": "vite",
     "build": "rollup -c",
-    "test": "TZ=UTC jest"
+    "test": "TZ=UTC jest",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format:write": "oxfmt \"src/**/*.ts\" rollup.config.js",
+    "format:check": "oxfmt --check \"src/**/*.ts\" rollup.config.js"
   },
   "devDependencies": {
     "@golevelup/ts-jest": "^3.0.0",
@@ -45,6 +49,8 @@
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "jest": "^29.5.0",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "reflect-metadata": "^0.2.0",
     "rollup": "^2.69.0",
     "rollup-plugin-bundle-size": "^1.0.3",
