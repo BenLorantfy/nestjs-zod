@@ -557,21 +557,6 @@ function fixParameter(
     delete parameter.const;
   }
 
-  // nestjs/swagger moves some schema fields to the parameter object for query
-  // params, so the `content*` keywords need to be removed there as well
-  if (version === '3.0') {
-    const rawParameter = parameter as unknown as Record<string, unknown>;
-    for (const key of [
-      'contentEncoding',
-      'contentMediaType',
-      'contentSchema',
-    ]) {
-      if (key in rawParameter) {
-        delete rawParameter[key];
-      }
-    }
-  }
-
   if (PARENT_ID_KEY in parameter) {
     delete parameter[PARENT_ID_KEY];
   }
@@ -612,6 +597,22 @@ function fixParameter(
 
   if (PARENT_ADDITIONAL_PROPERTIES_KEY in parameter) {
     delete parameter[PARENT_ADDITIONAL_PROPERTIES_KEY];
+  }
+
+  // nestjs/swagger moves some schema fields to the parameter object for query
+  // params, so the `content*` keywords need to be removed there as well.
+  // Only do this for parameters that came from a nestjs-zod DTO.
+  if (version === '3.0' && usesThreePointOneSyntax) {
+    const rawParameter = parameter as unknown as Record<string, unknown>;
+    for (const key of [
+      'contentEncoding',
+      'contentMediaType',
+      'contentSchema',
+    ]) {
+      if (key in rawParameter) {
+        delete rawParameter[key];
+      }
+    }
   }
 
   if (

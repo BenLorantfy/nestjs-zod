@@ -4,6 +4,7 @@ import {
   ApiBody,
   ApiOkResponse,
   ApiProperty,
+  ApiQuery,
   ApiResponse,
   DocumentBuilder,
   SwaggerModule,
@@ -3302,6 +3303,54 @@ describe('issue#476 - content* keywords in OpenAPI 3.0', () => {
     });
     expect(JSON.stringify(doc)).not.toContain('contentEncoding');
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('does not strip content* keywords from parameters that are not nestjs-zod DTOs', async () => {
+    class QueryParamsDto extends createZodDto(
+      z.object({
+        secret: z.base64(),
+      }),
+    ) {}
+
+    @Controller()
+    class CredentialController {
+      constructor() {}
+
+      @Get()
+      @ApiQuery({
+        name: 'manual',
+        required: false,
+        schema: {
+          type: 'string',
+          contentEncoding: 'base64',
+        } as any,
+      })
+      getCredential(
+        @Query() _query: QueryParamsDto,
+        @Query('manual') _manual?: string,
+      ) {
+        return {};
+      }
+    }
+
+    const doc = await getSwaggerDoc(CredentialController, {
+      version: '3.0',
+    });
+    const parameters = get(doc, 'paths./.get.parameters') as any[];
+
+    const secret = parameters.find((parameter) => parameter.name === 'secret');
+    expect(secret).not.toHaveProperty('contentEncoding');
+    expect(secret?.schema).not.toHaveProperty('contentEncoding');
+    expect(
+      parameters.find((parameter) => parameter.name === 'manual'),
+    ).toMatchObject({
+      name: 'manual',
+      schema: {
+        type: 'string',
+        contentEncoding: 'base64',
+      },
+    });
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
   });
 
   test('preserves contentEncoding for OpenAPI 3.1', async () => {
