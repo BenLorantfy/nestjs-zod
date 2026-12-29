@@ -47,7 +47,7 @@ new RuleTester().run('sync-tests', syncTests, {
     {
       name: 'tag above a test',
       filename,
-      code: "// sync-tests:copy-to 3\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 3\ntest('a', () => {});",
     },
     { name: 'no blocks', filename, code: 'const own = 1;' },
     {

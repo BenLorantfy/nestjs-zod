@@ -2,7 +2,7 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
 import { ZodValidationException } from 'nestjs-zod';
 import { z } from 'zod';
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should correctly create exception', async () => {
   const UserSchema = z.object({
     username: z.string(),

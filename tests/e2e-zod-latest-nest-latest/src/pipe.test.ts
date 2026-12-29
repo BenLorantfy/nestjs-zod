@@ -10,7 +10,7 @@ import request from 'supertest';
 import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should use manually passed Schema / DTO for validation', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -41,7 +41,7 @@ test('should use manually passed Schema / DTO for validation', async () => {
   }
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should use contextual Dto for validation', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -71,7 +71,7 @@ test('should use contextual Dto for validation', async () => {
   );
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 describe('issue#162', () => {
   test('should throw an error if strictSchemaDeclaration is true and using a primitive type', async () => {
     const StrictZodValidationPipe = createZodValidationPipe({

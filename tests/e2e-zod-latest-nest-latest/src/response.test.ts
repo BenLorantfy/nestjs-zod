@@ -6,7 +6,7 @@ import request from 'supertest';
 import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('serializes the return value and sets the openapi doc', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -80,7 +80,7 @@ test('serializes the return value and sets the openapi doc', async () => {
     });
 });
 
-// sync-tests:copy-to 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 4.0.0, 4.0.0/mini, mini
 test('allows setting status code and description', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -125,7 +125,7 @@ test('allows setting status code and description', async () => {
     .expect(202);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('serializes the return value and sets the openapi doc when using arrays', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -183,7 +183,7 @@ test('serializes the return value and sets the openapi doc when using arrays', a
     });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('responds with 500 error if the response is invalid when using arrays', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -231,7 +231,7 @@ test('responds with 500 error if the response is invalid when using arrays', asy
     });
 });
 
-// sync-tests:copy-to none
+// sync-tests:expected-versions latest
 test('supports codecs', async () => {
   const stringToDate = z.codec(z.iso.datetime(), z.date(), {
     decode: (isoString) => new Date(isoString),
@@ -302,7 +302,7 @@ test('supports codecs', async () => {
     });
 });
 
-// sync-tests:copy-to 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 4.0.0, 4.0.0/mini, mini
 test('throws error if trying to use .Output version of the DTO with ZodResponse', async () => {
   let err;
   try {
@@ -336,7 +336,7 @@ test('throws error if trying to use .Output version of the DTO with ZodResponse'
   );
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 describe('issue#398 - enforce `passthrough: true` when using `@Res`', () => {
   test('throws error if @Res() is used without passthrough: true', () => {
     class BookDto extends createZodDto(

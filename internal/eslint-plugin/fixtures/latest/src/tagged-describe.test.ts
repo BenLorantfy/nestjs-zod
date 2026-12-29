@@ -1,5 +1,5 @@
 // Explains the group
-// sync-tests:copy-to 3
+// sync-tests:expected-versions latest, 3
 describe('group', () => {
   const shared = 1;
 
@@ -12,7 +12,7 @@ describe('group', () => {
   });
 });
 
-// sync-tests:copy-to none
+// sync-tests:expected-versions latest
 describe('only latest', () => {
   test('third', () => {});
 });

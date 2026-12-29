@@ -6,7 +6,7 @@ import request from 'supertest';
 import { z } from 'zod/mini';
 import { setupApp } from './helpers';
 
-// sync-tests:copy-to 4.0.0/mini
+// sync-tests:expected-versions mini, 4.0.0/mini
 test('throws error if trying to use array syntax with version of zod that does not support it', async () => {
   class BookDto extends createZodDto(
     z.object({

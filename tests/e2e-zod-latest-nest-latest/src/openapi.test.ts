@@ -41,7 +41,7 @@ beforeEach(() => {
   z.globalRegistry.clear();
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test.each([true, false])(
   'basic request body (cleanUp: %s)',
   async (cleanUp) => {
@@ -104,7 +104,7 @@ test.each([true, false])(
   },
 );
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test.each([true, false])(
   'basic query params (cleanUp: %s)',
   async (cleanUp) => {
@@ -141,7 +141,7 @@ test.each([true, false])(
   },
 );
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('unions', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -181,7 +181,7 @@ test('unions', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#505', () => {
   test('converts falsy literals to enum in OpenAPI 3.0', async () => {
     // `z.literal('')`, `0` and `false` are 2020-12 `const`s too.  Nothing else
@@ -229,7 +229,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
   // the zod v3 converter did.  `toMatchObject` because only newer zod versions
   // emit `minItems`/`maxItems` for tuples
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('documents a tuple as an array of its member types', async () => {
     class TupleDto extends createZodDto(
       z.object({
@@ -262,7 +262,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('converts a DTO whose only 3.1 syntax is a tuple', async () => {
     class TupleDto extends createZodDto(
       z.object({ pair: z.tuple([z.string(), z.string()]) }),
@@ -289,7 +289,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('documents a single-member tuple and a rest element', async () => {
     class TupleDto extends createZodDto(
       z.object({
@@ -325,7 +325,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('documents a nullable tuple', async () => {
     class TupleDto extends createZodDto(
       z.object({ pair: z.tuple([z.number(), z.string()]).nullable() }),
@@ -353,7 +353,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('converts 3.1 syntax inside tuple members', async () => {
     class TupleDto extends createZodDto(
       z.object({
@@ -387,7 +387,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to 4.0.0
+  // sync-tests:expected-versions latest, 4.0.0
   test('references a named schema inside a tuple', async () => {
     const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
 
@@ -427,7 +427,7 @@ describe('issue#504 - tuples in OpenAPI 3.0', () => {
 describe('issue#473', () => {
   // zod >= 4.5 compacts unions of bare types into `type: ['string', 'number']`.
   // This is valid JSON Schema (and OpenAPI 3.1), so it is preserved as-is
-  // sync-tests:copy-to mini
+  // sync-tests:expected-versions latest, mini
   test('unions in OpenAPI 3.1', async () => {
     class BookDto extends createZodDto(
       z.object({
@@ -460,7 +460,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 
-  // sync-tests:copy-to mini
+  // sync-tests:expected-versions latest, mini
   test('nullable fields in OpenAPI 3.1', async () => {
     class BookDto extends createZodDto(
       z.object({
@@ -487,7 +487,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 
-  // sync-tests:copy-to none
+  // sync-tests:expected-versions latest
   test('nullable fields in referenced schema in OpenAPI 3.1', async () => {
     const Author = z
       .object({
@@ -520,7 +520,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 
-  // sync-tests:copy-to none
+  // sync-tests:expected-versions latest
   test('nullable query parameters in OpenAPI 3.0', async () => {
     class QueryDto extends createZodDto(
       z.object({
@@ -554,7 +554,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to none
+  // sync-tests:expected-versions latest
   test('nullable fields nested in arrays and objects in OpenAPI 3.0', async () => {
     class BookDto extends createZodDto(
       z.object({
@@ -604,7 +604,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to none
+  // sync-tests:expected-versions latest
   test('nullable fields with metadata in OpenAPI 3.0', async () => {
     class BookDto extends createZodDto(
       z.object({
@@ -632,7 +632,7 @@ describe('issue#473', () => {
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
-  // sync-tests:copy-to none
+  // sync-tests:expected-versions latest
   test('multi-type unions with null in OpenAPI 3.0', async () => {
     class BookDto extends createZodDto(
       z.object({
@@ -667,7 +667,7 @@ describe('issue#473', () => {
   });
 });
 
-// sync-tests:copy-to mini
+// sync-tests:expected-versions latest, mini
 test('intersections different types', async () => {
   class BookDto extends createZodDto(
     z.intersection(
@@ -711,7 +711,7 @@ test('intersections different types', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 test('basic nullable fields', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -738,7 +738,7 @@ test('basic nullable fields', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('issue#397 - cleans up description marker', async () => {
   class QueryParamsDto extends createZodDto(
     z
@@ -773,7 +773,7 @@ test('issue#397 - cleans up description marker', async () => {
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#349', () => {
   test('keeps nullable referenced schema valid in OpenAPI 3.0 using allOf', async () => {
     const Author = z
@@ -888,7 +888,7 @@ describe('issue#349', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#374', () => {
   test('adds null literal to enum array when nullable', async () => {
     class BookDto extends createZodDto(
@@ -931,7 +931,7 @@ describe('issue#374', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('nullable fields in referenced schema', async () => {
   const Author = z
     .object({
@@ -964,7 +964,7 @@ test('nullable fields in referenced schema', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#313', () => {
   test('nullable fields with metadata', async () => {
     const Author = z
@@ -1000,7 +1000,7 @@ describe('issue#313', () => {
   });
 });
 
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
   class BookDto extends createZodDto(
     z.object({
@@ -1031,7 +1031,7 @@ test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('arrays', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -1096,7 +1096,7 @@ test('arrays', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 test('direct array schemas', async () => {
   class BookListDto extends createZodDto(
     z.array(z.object({ title: z.string() })),
@@ -1152,7 +1152,7 @@ test('direct array schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 test('throws error if using array DTO for parameters', async () => {
   class BookListDto extends createZodDto(
     z.array(z.object({ title: z.string() })),
@@ -1173,7 +1173,7 @@ test('throws error if using array DTO for parameters', async () => {
   );
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('named schemas', async () => {
   class BookDto extends createZodDto(
     z
@@ -1209,7 +1209,7 @@ test('named schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('issue#508 - rewrites refs in query and options operations', async () => {
   class IdsDto extends createZodDto(
     z.object({ ids: z.array(z.string()) }).meta({ id: 'Ids' }),
@@ -1259,7 +1259,7 @@ test('issue#508 - rewrites refs in query and options operations', async () => {
   }
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('with nested named schema', async () => {
   const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
 
@@ -1334,7 +1334,7 @@ test('with nested named schema', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('named output schemas', async () => {
   class BookDto extends createZodDto(
     z
@@ -1387,7 +1387,7 @@ test('named output schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('output schemas with named sub-schemas', async () => {
   const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
 
@@ -1430,7 +1430,7 @@ test('output schemas with named sub-schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('properly adds sub-schemas for array schemas', async () => {
   const Author = z
     .object({ name: z.string() })
@@ -1460,7 +1460,7 @@ test('properly adds sub-schemas for array schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#304 - id and title for array schemas', () => {
   test('array schema with .meta({ id }) uses id for OpenAPI schema name', async () => {
     const BookSchema = z
@@ -1504,7 +1504,7 @@ describe('issue#304 - id and title for array schemas', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#359', () => {
   test('components.schemas entries do not include a top-level id field', async () => {
     const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
@@ -1538,7 +1538,7 @@ describe('issue#359', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('query param union', async () => {
   class QueryParamsDto extends createZodDto(
     z.object({
@@ -1579,7 +1579,58 @@ test('query param union', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// zod < 4.4.2 marks `z.preprocess(fn, schema.default(x))` as required in
+// input JSON schemas, so this test only runs against the latest version
+// https://github.com/colinhacks/zod/pull/5929
+// sync-tests:expected-versions latest
+test('issue#425 - preprocessed fields with defaults are optional', async () => {
+  const stringToNumber = (value: unknown) =>
+    typeof value === 'string' ? Number(value) : value;
+
+  class PaginationQueryDto extends createZodDto(
+    z
+      .object({
+        pageIndex: z
+          .preprocess(stringToNumber, z.int().min(0).default(0))
+          .describe('Page index'),
+        pageSize: z
+          .preprocess(stringToNumber, z.int().min(1).max(100).default(10))
+          .describe('Page size'),
+        search: z.string(),
+      })
+      .meta({ id: 'PaginationQuery' }),
+    { codec: true },
+  ) {}
+
+  @Controller()
+  class BookController {
+    constructor() {}
+
+    @Get()
+    getBooks(@Query() _query: PaginationQueryDto) {
+      return [];
+    }
+
+    @Post()
+    createBook(@Body() _body: PaginationQueryDto) {
+      return {};
+    }
+  }
+
+  const doc = await getSwaggerDoc(BookController);
+
+  expect(get(doc, 'paths./.get.parameters')).toMatchObject([
+    { name: 'pageIndex', required: false },
+    { name: 'pageSize', required: false },
+    { name: 'search', required: true },
+  ]);
+  expect(get(doc, 'components.schemas.PaginationQuery.required')).toEqual([
+    'search',
+  ]);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
+});
+
+// sync-tests:expected-versions latest, 4.0.0
 test('query param with nested named schema', async () => {
   const BooleanString = z.enum(['true', 'false']).meta({ id: 'BooleanString' });
 
@@ -1631,7 +1682,7 @@ test('query param with nested named schema', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('removes -parent-id from query param', async () => {
   class QueryParamsDto extends createZodDto(
     z
@@ -1656,7 +1707,7 @@ test('removes -parent-id from query param', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('allows mixing class-validator and zod schemas', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -1722,7 +1773,7 @@ test('allows mixing class-validator and zod schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('throws an error if a zod schema name conflicts with a class-validator schema name', async () => {
   class Fruit {
     @IsString()
@@ -1760,7 +1811,7 @@ test('throws an error if a zod schema name conflicts with a class-validator sche
   );
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('throws an error if a nested zod schema name conflicts with a class-validator schema name', async () => {
   class Car {
     @IsString()
@@ -1800,7 +1851,7 @@ test('throws an error if a nested zod schema name conflicts with a class-validat
   );
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('throws an error if a named schema nested in a query param conflicts with a class-validator schema name', async () => {
   class Chair {
     @IsString()
@@ -1836,7 +1887,7 @@ test('throws an error if a named schema nested in a query param conflicts with a
   );
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('allows using the same schema as a root DTO and a nested DTO', async () => {
   const Product = z
     .object({
@@ -1928,7 +1979,7 @@ test('allows using the same schema as a root DTO and a nested DTO', async () => 
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('recursive schemas', async () => {
   const Node = z.object({
     name: z.string(),
@@ -1974,7 +2025,7 @@ test('recursive schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('recursive named schemas', async () => {
   const Node = z
     .object({
@@ -2024,7 +2075,7 @@ test('recursive named schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('mutually recursive schemas', async () => {
   const User = z.object({
     name: z.string(),
@@ -2086,7 +2137,7 @@ test('mutually recursive schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('mutually recursive named schemas', async () => {
   const User = z
     .object({
@@ -2157,7 +2208,7 @@ test('mutually recursive named schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('recursive unnamed sub-schemas', async () => {
   const Dog = z.object({
     name: z.string(),
@@ -2267,7 +2318,7 @@ test('recursive unnamed sub-schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('recursive unnamed sub-schema with record', async () => {
   const Dog = z.object({
     name: z.string(),
@@ -2336,7 +2387,7 @@ test('recursive unnamed sub-schema with record', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('throws an error if trying to use recursive schemas in parameters', async () => {
   const QueryParams = z.object({
     name: z.string(),
@@ -2364,7 +2415,7 @@ test('throws an error if trying to use recursive schemas in parameters', async (
   );
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('throws an error if trying to use a named schema that is recursive with the root schema in parameters', async () => {
   const NestedQueryParams = z
     .object({
@@ -2398,7 +2449,7 @@ test('throws an error if trying to use a named schema that is recursive with the
   );
 });
 
-// sync-tests:copy-to none
+// sync-tests:expected-versions latest
 test('does not touch refs for schemas that are not from a zod dto', async () => {
   class MySchema {
     @ApiProperty({
@@ -2440,7 +2491,7 @@ test('does not touch refs for schemas that are not from a zod dto', async () => 
   expect(JSON.stringify(doc)).not.toContain(PREFIX);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('add title metadata', async () => {
   const Node = z
     .object({
@@ -2482,7 +2533,7 @@ test('add title metadata', async () => {
   expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#187', () => {
   test('correctly reuses schema when used directly as a DTO and when used as a sub-schema', async () => {
     class Thing extends createZodDto(
@@ -2699,7 +2750,7 @@ describe('issue#187', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#188', () => {
   test('nullable and union', async () => {
     const NullableFieldAndUnionFieldSchema = z.object({
@@ -2765,7 +2816,7 @@ describe('issue#188', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#197 - returning primitives', () => {
   test('should validate when returning primitive', async () => {
     class ThingDto extends createZodDto(
@@ -2793,7 +2844,7 @@ describe('issue#197 - returning primitives', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#196 - const support', () => {
   test('should use const syntax for OpenAPI 3.1', async () => {
     class ThingDto extends createZodDto(
@@ -2914,7 +2965,7 @@ describe('issue#196 - const support', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#220', () => {
   test('has correct references when there are multiple layers of reused schemas', async () => {
     const AuthorSchema = z
@@ -2992,7 +3043,7 @@ describe('issue#220', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#342', () => {
   test('should convert const to enum for falsy values like 0', async () => {
     const LiteralZeroFieldSchema = z.object({
@@ -3073,7 +3124,7 @@ describe('issue#342', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#208', () => {
   test('should use deepObject style for query parameters that are objects by default', async () => {
     class QueryParamsDto extends createZodDto(
@@ -3121,7 +3172,7 @@ describe('issue#208', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#154 - sets required field correctly for query parameters', () => {
   test('required and optional primitive query params', async () => {
     class QueryParamsDto extends createZodDto(
@@ -3288,7 +3339,7 @@ describe('issue#154 - sets required field correctly for query parameters', () =>
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#347', () => {
   test('metadata on root schema are preserved', async () => {
     const Schema = z
@@ -3324,7 +3375,7 @@ describe('issue#347', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#350', () => {
   test('fixes $ref inside propertyNames for z.record(keySchema, valueSchema)', async () => {
     const QueueName = z.string().meta({ id: 'QueueName' });
@@ -3367,7 +3418,7 @@ describe('issue#350', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0', () => {
   test('removes propertyNames from z.record() schemas for OpenAPI 3.0', async () => {
     class RecordDto extends createZodDto(
@@ -3521,7 +3572,7 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#368', () => {
   test('prefix removed from strict objects', async () => {
     const Schema = z
@@ -3549,7 +3600,7 @@ describe('issue#368', () => {
   });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 describe('issue#476 - content* keywords in OpenAPI 3.0', () => {
   test('strips contentEncoding from base64 strings for OpenAPI 3.0', async () => {
     class CredentialDto extends createZodDto(

@@ -7,15 +7,22 @@ import { parseTests } from '../parse-tests.ts';
 
 interface Options {
   /**
-   * The versions that can be used in a tag, and the package that each version's
-   * tests are copied to. Paths are relative to the closest `package.json`.
+   * The zod version of the file being linted. Every tag must include this
+   * version, and it does not need a copy.
+   */
+  source: string;
+  /**
+   * The other versions that can be used in a tag, and the package that each
+   * version's tests are copied to. Paths are relative to the closest
+   * `package.json`.
    */
   versions: Record<string, string>;
 }
 
 /**
- * Requires every test to have a tag like `// sync-tests:copy-to 3, 4.0.0`, and checks that
- * the test is copied to a file in the package of each version in the tag
+ * Requires every test to have a tag like
+ * `// sync-tests:expected-versions latest, 3, 4.0.0`, and checks that the test
+ * is copied to a file in the package of each other version in the tag
  */
 export const requireVersionTag: Rule.RuleModule = {
   meta: {
@@ -24,12 +31,13 @@ export const requireVersionTag: Rule.RuleModule = {
       {
         type: 'object',
         properties: {
+          source: { type: 'string' },
           versions: {
             type: 'object',
             additionalProperties: { type: 'string' },
           },
         },
-        required: ['versions'],
+        required: ['source', 'versions'],
         additionalProperties: false,
       },
     ],
@@ -39,7 +47,7 @@ export const requireVersionTag: Rule.RuleModule = {
   },
   create(context) {
     const { sourceCode, filename } = context;
-    const { versions } = context.options[0] as Options;
+    const { source, versions } = context.options[0] as Options;
 
     function report(message: string, start: number, end: number) {
       context.report({
@@ -59,6 +67,7 @@ export const requireVersionTag: Rule.RuleModule = {
           report(message, start, end);
         }
 
+        const knownVersions = [...new Set([source, ...Object.keys(versions)])];
         const missingCopies = new Map(
           Object.entries(versions).map(([version, path]) => [
             version,
@@ -67,10 +76,23 @@ export const requireVersionTag: Rule.RuleModule = {
         );
 
         for (const { versions: taggedVersions, start, end } of tags) {
+          if (
+            taggedVersions.every(Boolean) &&
+            !taggedVersions.includes(source)
+          ) {
+            report(
+              `Include \`${source}\` in the expected versions`,
+              start,
+              end,
+            );
+          }
+
           for (const version of taggedVersions.filter(Boolean)) {
+            if (version === source) continue;
+
             const message = missingCopies.has(version)
               ? missingCopies.get(version)
-              : `Unknown version \`${version}\`. Expected \`none\` or one of: ${Object.keys(versions).join(', ')}`;
+              : `Unknown version \`${version}\`. Expected one of: ${knownVersions.join(', ')}`;
             if (message) report(message, start, end);
           }
         }
