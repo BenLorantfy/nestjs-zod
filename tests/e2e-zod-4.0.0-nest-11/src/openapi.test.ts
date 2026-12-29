@@ -1,7 +1,16 @@
 // This file is copied from `e2e-zod-4.0.0-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
 // sync-tests:start from=../../e2e-zod-4.0.0-nest-latest/src/openapi.test.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Options,
+  Param,
+  Post,
+  Query,
+  QueryMethod,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiOkResponse,
@@ -945,104 +954,53 @@ test('named schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-test('named schemas in HTTP QUERY operations', async () => {
+test('issue#508 - rewrites refs in query and options operations', async () => {
   class IdsDto extends createZodDto(
-    z
-      .object({
-        ids: z.array(z.string()),
-      })
-      .meta({ id: 'Ids' }),
+    z.object({ ids: z.array(z.string()) }).meta({ id: 'Ids' }),
   ) {}
 
   @Controller()
   class ThingsController {
-    @Post()
+    @QueryMethod('query')
     @ApiOkResponse({ type: IdsDto })
-    findThings(@Body() _body: IdsDto) {
+    queryThings(@Body() _body: IdsDto) {
+      return {};
+    }
+
+    @Options('options')
+    @ApiOkResponse({ type: IdsDto })
+    optionsThings(@Body() _body: IdsDto) {
       return {};
     }
   }
 
   const app = await createApp(ThingsController);
-  const doc = SwaggerModule.createDocument(app, new DocumentBuilder().build());
-  const pathItem = doc.paths['/'];
-  if (!pathItem?.post) {
-    throw new Error('Expected Swagger to generate a POST operation');
+  // HTTP QUERY is an OpenAPI 3.2 path item field. NestJS 12 omits
+  // `@QueryMethod()` routes from earlier OpenAPI versions.
+  const doc = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().setOpenAPIVersion('3.2.0').build(),
+    ),
+  );
+
+  for (const [path, method] of [
+    ['/query', 'query'],
+    ['/options', 'options'],
+  ] as const) {
+    expect(
+      get(
+        doc,
+        `paths.${path}.${method}.requestBody.content.application/json.schema.$ref`,
+      ),
+    ).toEqual('#/components/schemas/Ids');
+    expect(
+      get(
+        doc,
+        `paths.${path}.${method}.responses.200.content.application/json.schema.$ref`,
+      ),
+    ).toEqual('#/components/schemas/Ids');
   }
-  Object.assign(pathItem, { query: pathItem.post });
-  delete pathItem.post;
-
-  const cleanedDoc = cleanupOpenApiDoc(doc);
-
-  expect(
-    get(
-      cleanedDoc,
-      'paths./.query.requestBody.content.application/json.schema.$ref',
-    ),
-  ).toEqual('#/components/schemas/Ids');
-  expect(
-    get(
-      cleanedDoc,
-      'paths./.query.responses.200.content.application/json.schema.$ref',
-    ),
-  ).toEqual('#/components/schemas/Ids');
-  expect(get(cleanedDoc, 'components.schemas.Ids')).toEqual({
-    properties: {
-      ids: {
-        items: { type: 'string' },
-        type: 'array',
-      },
-    },
-    required: ['ids'],
-    type: 'object',
-  });
-});
-
-describe('issue#508', () => {
-  test('rewrites refs in query, options and trace operations', async () => {
-    class IdsDto extends createZodDto(
-      z.object({ ids: z.array(z.string()) }).meta({ id: 'Ids' }),
-    ) {}
-
-    @Controller()
-    class ThingsController {
-      @Post()
-      @ApiOkResponse({ type: IdsDto })
-      findThings(@Body() _body: IdsDto) {
-        return {};
-      }
-    }
-
-    // @nestjs/swagger puts an HTTP QUERY route (`@QueryMethod()`) under the
-    // path item's `query` key, as in OpenAPI 3.2. `@Options()` and `@Trace()`
-    // routes similarly land under `options` and `trace`.
-    const rawDoc: any = await getSwaggerDoc(ThingsController, {
-      cleanUp: false,
-    });
-    const operation = rawDoc.paths['/'].post;
-    rawDoc.paths['/'] = {
-      query: structuredClone(operation),
-      options: structuredClone(operation),
-      trace: structuredClone(operation),
-    };
-
-    const doc = cleanupOpenApiDoc(rawDoc);
-
-    for (const method of ['query', 'options', 'trace']) {
-      expect(
-        get(
-          doc,
-          `paths./.${method}.requestBody.content.application/json.schema.$ref`,
-        ),
-      ).toEqual('#/components/schemas/Ids');
-      expect(
-        get(
-          doc,
-          `paths./.${method}.responses.200.content.application/json.schema.$ref`,
-        ),
-      ).toEqual('#/components/schemas/Ids');
-    }
-  });
 });
 
 test('with nested named schema', async () => {

@@ -4,6 +4,8 @@
 - ONLY ever add e2e tests inside the tests folder
 - Ensure you run `sync-tests` at the root to copy your tests to the other test suites
 - If fixing a specific github issue, add the issue number to the test or describe message
+- When writing an e2e test, ensure you setup the preconditions like a normal developer would in a real app.  For example, don't modify the api doc directly - instead you should use nestjs decorators on the controller methods instead.
+- Don't use a `describe` block if there's only one test inside the `describe`
 
 # `cleanupOpenApiDoc`
 
