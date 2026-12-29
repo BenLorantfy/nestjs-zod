@@ -1,0 +1,43 @@
+name: Packages
+
+# Builds and tests everything in `packages`. Used by the other workflows.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    strategy:
+      # Show the result of every package, even if one of them fails
+      fail-fast: false
+      matrix:
+        package:
+          - z
+          - cli
+          - nestjs-zod
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Build the packages it depends on
+        run: pnpm --filter "{.}^..." run --if-present build
+      - name: Build
+        run: pnpm run --if-present build
+
+      # These only run if the package has a script for them
+      - name: Test
+        run: pnpm run --if-present test
+      - name: Check formatting
+        run: pnpm run --if-present format:check
+      - name: Lint
+        run: pnpm run --if-present lint
+      - name: Publint
+        run: pnpm run --if-present publint
+      - name: Check package types
+        run: pnpm run --if-present attw
