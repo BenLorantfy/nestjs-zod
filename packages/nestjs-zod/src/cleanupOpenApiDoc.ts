@@ -1,7 +1,7 @@
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { deepClone } from './merge';
 import { JSONSchema } from 'zod/v4/core';
-import { fixAllRefs, convertToOpenApi3Point0 } from './utils';
+import { fixAllRefs, convertToOpenApi3Point0, walkJsonSchema } from './utils';
 import {
   DEFS_KEY,
   EMPTY_TYPE_KEY,
@@ -236,33 +236,42 @@ function registerSchema(
  * This function fixes the `$ref` fields in the request body and responses to
  * point to the correct schema names.
  *
- * Mutates `methodObject`
+ * @example
+ * ```ts
+ * // Before
+ * {
+ *   type: 'array',
+ *   items: {
+ *     $ref: '#/components/schemas/ItemDto_Output',
+ *   },
+ * }
+ *
+ * // After
+ * {
+ *   type: 'array',
+ *   items: {
+ *     $ref: '#/components/schemas/Item_Output',
+ *   },
+ * }
+ * ```
  */
-
 function rewriteRefs(node: unknown, renames: Record<string, string>): void {
-  if (Array.isArray(node)) {
-    for (const item of node) {
-      rewriteRefs(item, renames);
-    }
-    return;
-  }
-
   if (node === null || typeof node !== 'object') {
     return;
   }
 
-  if ('$ref' in node && typeof node.$ref === 'string') {
-    const oldSchemaName = getSchemaNameFromRef(node.$ref);
-    if (renames[oldSchemaName]) {
-      const newSchemaName = renames[oldSchemaName];
-      node.$ref = node.$ref.replace(`/${oldSchemaName}`, `/${newSchemaName}`);
+  walkJsonSchema(node as JSONSchema.BaseSchema, (schema) => {
+    if (typeof schema.$ref === 'string') {
+      const oldSchemaName = getSchemaNameFromRef(schema.$ref);
+      if (renames[oldSchemaName]) {
+        schema.$ref = schema.$ref.replace(
+          `/${oldSchemaName}`,
+          `/${renames[oldSchemaName]}`,
+        );
+      }
     }
-  }
-
-  const obj = node as Record<string, unknown>;
-  for (const value of Object.values(obj)) {
-    rewriteRefs(value, renames);
-  }
+    return schema;
+  });
 }
 
 function fixRefsInBodies({
