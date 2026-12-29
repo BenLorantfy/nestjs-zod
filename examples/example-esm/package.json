@@ -20,10 +20,10 @@
     "test:swagger": "playwright test"
   },
   "dependencies": {
-    "@nestjs/common": "^11.2.15",
-    "@nestjs/core": "^11.2.15",
-    "@nestjs/platform-express": "^11.2.15",
-    "@nestjs/swagger": "^11.4.8",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
     "nestjs-zod": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -32,7 +32,7 @@
   "devDependencies": {
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
-    "@nestjs/testing": "^11.2.15",
+    "@nestjs/testing": "^12.7.6",
     "@playwright/test": "catalog:",
     "@swc/cli": "^0.8.2",
     "@swc/core": "catalog:",

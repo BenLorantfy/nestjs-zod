@@ -66,9 +66,9 @@
   "devDependencies": {
     "@ibm-cloud/openapi-ruleset": "^1.33.20",
     "@nest-zod/z": "workspace:*",
-    "@nestjs/common": "^11.2.15",
-    "@nestjs/core": "^11.2.15",
-    "@nestjs/swagger": "^11.4.8",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
     "@types/merge-deep": "^3.0.0",
     "@arethetypeswrong/cli": "catalog:",
     "@types/node": "catalog:",
