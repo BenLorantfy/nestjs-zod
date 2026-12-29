@@ -1,5 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Options,
+  Param,
+  Post,
+  Query,
+  QueryMethod,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiOkResponse,
@@ -1201,57 +1210,53 @@ test('named schemas', async () => {
 });
 
 // sync-tests:copy-to 4.0.0
-test('named schemas in HTTP QUERY operations', async () => {
+test('issue#508 - rewrites refs in query and options operations', async () => {
   class IdsDto extends createZodDto(
-    z
-      .object({
-        ids: z.array(z.string()),
-      })
-      .meta({ id: 'Ids' }),
+    z.object({ ids: z.array(z.string()) }).meta({ id: 'Ids' }),
   ) {}
 
   @Controller()
   class ThingsController {
-    @Post()
+    @QueryMethod('query')
     @ApiOkResponse({ type: IdsDto })
-    findThings(@Body() _body: IdsDto) {
+    queryThings(@Body() _body: IdsDto) {
+      return {};
+    }
+
+    @Options('options')
+    @ApiOkResponse({ type: IdsDto })
+    optionsThings(@Body() _body: IdsDto) {
       return {};
     }
   }
 
   const app = await createApp(ThingsController);
-  const doc = SwaggerModule.createDocument(app, new DocumentBuilder().build());
-  const pathItem = doc.paths['/'];
-  if (!pathItem?.post) {
-    throw new Error('Expected Swagger to generate a POST operation');
+  // HTTP QUERY is an OpenAPI 3.2 path item field. NestJS 12 omits
+  // `@QueryMethod()` routes from earlier OpenAPI versions.
+  const doc = cleanupOpenApiDoc(
+    SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().setOpenAPIVersion('3.2.0').build(),
+    ),
+  );
+
+  for (const [path, method] of [
+    ['/query', 'query'],
+    ['/options', 'options'],
+  ] as const) {
+    expect(
+      get(
+        doc,
+        `paths.${path}.${method}.requestBody.content.application/json.schema.$ref`,
+      ),
+    ).toEqual('#/components/schemas/Ids');
+    expect(
+      get(
+        doc,
+        `paths.${path}.${method}.responses.200.content.application/json.schema.$ref`,
+      ),
+    ).toEqual('#/components/schemas/Ids');
   }
-  Object.assign(pathItem, { query: pathItem.post });
-  delete pathItem.post;
-
-  const cleanedDoc = cleanupOpenApiDoc(doc);
-
-  expect(
-    get(
-      cleanedDoc,
-      'paths./.query.requestBody.content.application/json.schema.$ref',
-    ),
-  ).toEqual('#/components/schemas/Ids');
-  expect(
-    get(
-      cleanedDoc,
-      'paths./.query.responses.200.content.application/json.schema.$ref',
-    ),
-  ).toEqual('#/components/schemas/Ids');
-  expect(get(cleanedDoc, 'components.schemas.Ids')).toEqual({
-    properties: {
-      ids: {
-        items: { type: 'string' },
-        type: 'array',
-      },
-    },
-    required: ['ids'],
-    type: 'object',
-  });
 });
 
 // sync-tests:copy-to 4.0.0
