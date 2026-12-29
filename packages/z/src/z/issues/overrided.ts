@@ -1,4 +1,4 @@
-import { ZodIssueBase, ZodIssueCode } from 'zod/v3'
+import { ZodIssueBase, ZodIssueCode } from 'zod/v3';
 
 /*
  * If you add a new string to "Type" union,
@@ -14,18 +14,18 @@ export type ZodMinMaxValueType =
   | 'set'
   | 'date_string_year'
   | 'date'
-  | 'password'
+  | 'password';
 
 export interface ZodTooSmallIssue extends ZodIssueBase {
-  code: typeof ZodIssueCode.too_small
-  minimum: number | bigint
-  inclusive: boolean
-  type: ZodMinMaxValueType
+  code: typeof ZodIssueCode.too_small;
+  minimum: number | bigint;
+  inclusive: boolean;
+  type: ZodMinMaxValueType;
 }
 
 export interface ZodTooBigIssue extends ZodIssueBase {
-  code: typeof ZodIssueCode.too_big
-  maximum: number | bigint
-  inclusive: boolean
-  type: ZodMinMaxValueType
+  code: typeof ZodIssueCode.too_big;
+  maximum: number | bigint;
+  inclusive: boolean;
+  type: ZodMinMaxValueType;
 }

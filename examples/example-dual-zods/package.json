@@ -1,0 +1,49 @@
+{
+  "name": "example-dual-zods",
+  "version": "0.0.1",
+  "description": "Example showing use of both zod v3 and v4 in the same app",
+  "author": "Ben Lorantfy <ben@lorantfy.com>",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "nest build",
+    "format": "oxfmt \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "oxfmt --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "lint": "oxlint \"{src,swagger-tests}/**/*.ts\" playwright.config.ts vitest.config.mts",
+    "lint:fix": "oxlint --fix \"{src,swagger-tests}/**/*.ts\" playwright.config.ts vitest.config.mts",
+    "test": "vitest run",
+    "test:swagger": "playwright test"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "nestjs-zod": "workspace:*",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "catalog:",
+    "@nestjs/schematics": "catalog:",
+    "@nestjs/testing": "^12.7.6",
+    "@playwright/test": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "@types/supertest": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "supertest": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "zod": "4.5.0"
+  }
+}

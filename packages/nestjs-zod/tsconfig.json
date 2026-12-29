@@ -20,11 +20,8 @@
     "target": "es6",
     "declaration": true,
     "declarationDir": "./dist",
-    "baseUrl": "./",
     "outDir": "./dist",
-    "typeRoots": [
-      "./node_modules/@types"
-    ],
+    "types": ["node", "vitest/globals"],
     "emitDecoratorMetadata": true
   },
   "exclude": [

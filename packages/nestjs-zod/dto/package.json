@@ -1,0 +1,5 @@
+{
+  "main": "../dist/dto.cjs",
+  "module": "../dist/dto.mjs",
+  "types": "../dist/dto.d.cts"
+}
