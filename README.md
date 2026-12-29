@@ -44,6 +44,9 @@
 ✨ Supports zod codecs
 </p>
 
+> [!IMPORTANT]
+> Even though Nestjs 12 is released with standard schema support, you likely still will want to use this library if you're using zod.  See [this discussion post](https://github.com/BenLorantfy/nestjs-zod/discussions/352#discussioncomment-20886169) for more details.
+
 
 <h3 align="center">Sponsored by: <a href="https://apisandbox.dev/">apisandbox.dev</a></h3>
 
