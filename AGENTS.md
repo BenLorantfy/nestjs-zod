@@ -3,6 +3,7 @@
 - NEVER add any unit tests
 - ONLY ever add e2e tests inside the tests folder
 - Ensure you run `sync-tests` at the root to copy your tests to the other test suites
+- If fixing a specific github issue, add the issue number to the test or describe message
 
 # `cleanupOpenApiDoc`
 
