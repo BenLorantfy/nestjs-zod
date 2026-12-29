@@ -209,100 +209,6 @@ export function cleanupOpenApiDoc(
 }
 
 /**
- * Registers a schema in the schema registry.
- *
- * Mutates `schemaRegistry`
- */
-function registerSchema(
-  schemaRegistry: Record<string, DtoSchema>,
-  schemaName: string,
-  schema: DtoSchema,
-) {
-  if (
-    schemaRegistry[schemaName] &&
-    !isDeepStrictEqual(schemaRegistry[schemaName], schema)
-  ) {
-    throw new Error(
-      `[cleanupOpenApiDoc] Found multiple schemas with name \`${schemaName}\`.  Please review your schemas to ensure that you are not using the same schema name for different schemas`,
-    );
-  }
-
-  schemaRegistry[schemaName] = schema;
-}
-
-/**
- * In the process of cleaning up the OpenAPI document, we may rename schemas.
- *
- * This function fixes the `$ref` fields in the request body and responses to
- * point to the correct schema names.
- *
- * @example
- * ```ts
- * // Before
- * {
- *   type: 'array',
- *   items: {
- *     $ref: '#/components/schemas/ItemDto_Output',
- *   },
- * }
- *
- * // After
- * {
- *   type: 'array',
- *   items: {
- *     $ref: '#/components/schemas/Item_Output',
- *   },
- * }
- * ```
- */
-function rewriteRefs(node: unknown, renames: Record<string, string>): void {
-  if (node === null || typeof node !== 'object') {
-    return;
-  }
-
-  walkJsonSchema(node as JSONSchema.BaseSchema, (schema) => {
-    if (typeof schema.$ref === 'string') {
-      const oldSchemaName = getSchemaNameFromRef(schema.$ref);
-      if (renames[oldSchemaName]) {
-        schema.$ref = schema.$ref.replace(
-          `/${oldSchemaName}`,
-          `/${renames[oldSchemaName]}`,
-        );
-      }
-    }
-    return schema;
-  });
-}
-
-function fixRefsInBodies({
-  methodObject,
-  renames,
-}: {
-  methodObject: OperationsObject | undefined;
-  renames: Record<string, string>;
-}) {
-  const content =
-    (methodObject?.requestBody &&
-      'content' in methodObject.requestBody &&
-      methodObject.requestBody.content) ||
-    {};
-  for (const requestBodyObject of Object.values(content)) {
-    rewriteRefs(requestBodyObject.schema, renames);
-  }
-
-  for (const statusCodeObject of Object.values(methodObject?.responses || {})) {
-    const content =
-      (statusCodeObject &&
-        'content' in statusCodeObject &&
-        statusCodeObject.content) ||
-      {};
-    for (const responseBodyObject of Object.values(content)) {
-      rewriteRefs(responseBodyObject.schema, renames);
-    }
-  }
-}
-
-/**
  * Cleans up a schema.
  */
 function cleanupSchema({
@@ -531,6 +437,56 @@ function cleanupSchema({
 }
 
 /**
+ * Registers a schema in the schema registry.
+ *
+ * Mutates `schemaRegistry`
+ */
+function registerSchema(
+  schemaRegistry: Record<string, DtoSchema>,
+  schemaName: string,
+  schema: DtoSchema,
+) {
+  if (
+    schemaRegistry[schemaName] &&
+    !isDeepStrictEqual(schemaRegistry[schemaName], schema)
+  ) {
+    throw new Error(
+      `[cleanupOpenApiDoc] Found multiple schemas with name \`${schemaName}\`.  Please review your schemas to ensure that you are not using the same schema name for different schemas`,
+    );
+  }
+
+  schemaRegistry[schemaName] = schema;
+}
+
+function fixRefsInBodies({
+  methodObject,
+  renames,
+}: {
+  methodObject: OperationsObject | undefined;
+  renames: Record<string, string>;
+}) {
+  const content =
+    (methodObject?.requestBody &&
+      'content' in methodObject.requestBody &&
+      methodObject.requestBody.content) ||
+    {};
+  for (const requestBodyObject of Object.values(content)) {
+    rewriteRefs(requestBodyObject.schema, renames);
+  }
+
+  for (const statusCodeObject of Object.values(methodObject?.responses || {})) {
+    const content =
+      (statusCodeObject &&
+        'content' in statusCodeObject &&
+        statusCodeObject.content) ||
+      {};
+    for (const responseBodyObject of Object.values(content)) {
+      rewriteRefs(responseBodyObject.schema, renames);
+    }
+  }
+}
+
+/**
  * Fixes various issues with parameters:
  * 1. Removes empty `type` fields
  * 2. Moves `const` from the root level of the parameter object to the schema
@@ -648,6 +604,50 @@ function fixParameter(
   }
 
   return parameter;
+}
+
+/**
+ * In the process of cleaning up the OpenAPI document, we may rename schemas.
+ *
+ * This function fixes the `$ref` fields in the request body and responses to
+ * point to the correct schema names.
+ *
+ * @example
+ * ```ts
+ * // Before
+ * {
+ *   type: 'array',
+ *   items: {
+ *     $ref: '#/components/schemas/ItemDto_Output',
+ *   },
+ * }
+ *
+ * // After
+ * {
+ *   type: 'array',
+ *   items: {
+ *     $ref: '#/components/schemas/Item_Output',
+ *   },
+ * }
+ * ```
+ */
+function rewriteRefs(node: unknown, renames: Record<string, string>): void {
+  if (node === null || typeof node !== 'object') {
+    return;
+  }
+
+  walkJsonSchema(node as JSONSchema.BaseSchema, (schema) => {
+    if (typeof schema.$ref === 'string') {
+      const oldSchemaName = getSchemaNameFromRef(schema.$ref);
+      if (renames[oldSchemaName]) {
+        schema.$ref = schema.$ref.replace(
+          `/${oldSchemaName}`,
+          `/${renames[oldSchemaName]}`,
+        );
+      }
+    }
+    return schema;
+  });
 }
 
 function getSchemaNameFromRef(ref: string) {
