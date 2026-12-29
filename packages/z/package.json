@@ -2,17 +2,27 @@
   "name": "@nest-zod/z",
   "description": "Extended zod with a few additional types and helpers",
   "version": "2.0.0",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16"
+  },
   "main": "./dist/z.js",
   "exports": {
     ".": {
       "default": "./dist/z.js"
     },
     "./frontend": {
-      "import": "./dist/frontend.mjs",
-      "default": "./dist/frontend.js"
+      "import": {
+        "types": "./dist/frontend.d.mts",
+        "default": "./dist/frontend.mjs"
+      },
+      "default": {
+        "types": "./dist/frontend.d.ts",
+        "default": "./dist/frontend.js"
+      }
     }
   },
-  "module": "./dist/z.js",
+  "module": "./dist/z.mjs",
   "types": "./dist/z.d.ts",
   "files": [
     "dist",
@@ -23,7 +33,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:BenLorantfy/nestjs-zod.git",
+    "url": "git+ssh://git@github.com/BenLorantfy/nestjs-zod.git",
     "directory": "packages/z"
   },
   "author": "Evgeny Zakharov <to@risen.dev>",
@@ -32,30 +42,33 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "rollup -c",
-    "test": "TZ=UTC jest"
+    "build": "tsdown",
+    "test": "TZ=UTC vitest run",
+    "lint": "oxlint",
+    "publint": "node ../../.github/scripts/publint.mjs",
+    "attw": "attw --pack .",
+    "lint:fix": "oxlint --fix",
+    "format:write": "oxfmt \"src/**/*.ts\" tsdown.config.mts",
+    "format:check": "oxfmt --check \"src/**/*.ts\" tsdown.config.mts"
   },
   "devDependencies": {
-    "@golevelup/ts-jest": "^3.0.0",
-    "@nestjs/common": "^11.0.6",
-    "@nestjs/core": "^11.0.6",
-    "@nestjs/swagger": "^11.0.3",
-    "@types/jest": "^29.5.2",
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/swagger": "^11.4.8",
     "@types/merge-deep": "^3.0.0",
-    "@types/node": "^25.9.1",
-    "esbuild": "^0.28.2",
-    "jest": "^29.5.0",
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "publint": "catalog:",
+    "tsrs": "catalog:",
     "reflect-metadata": "^0.2.0",
-    "rollup": "^2.69.0",
-    "rollup-plugin-bundle-size": "^1.0.3",
-    "rollup-plugin-copy": "^3.4.0",
-    "rollup-plugin-dts": "^4.1.0",
-    "rollup-plugin-esbuild": "^6.2.1",
-    "rollup-plugin-terser": "^7.0.2",
     "rxjs": "^7.8.1",
-    "ts-jest": "^29.4.10",
-    "typescript": "^5.9.3",
-    "zod": "4.4.3"
+    "tsdown": "^0.23.13",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "zod": "4.5.0"
   },
   "peerDependencies": {
     "@nestjs/common": "^10.0.0 || ^11.0.0",

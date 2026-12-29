@@ -7,8 +7,8 @@ import {
   ZodParsedType,
   ZodType,
   ZodTypeDef,
-} from 'zod/v3'
-import { addIssueToContext } from '../issues'
+} from 'zod/v3';
+import { addIssueToContext } from '../issues';
 import {
   ErrorMessage,
   findCheck,
@@ -16,25 +16,25 @@ import {
   normalizeErrorMessage,
   processCreateParams,
   RawCreateParams,
-} from '../shared'
-import { ZodFirstPartyTypeKindExtended } from '../type-names'
+} from '../shared';
+import { ZodFirstPartyTypeKindExtended } from '../type-names';
 
-type SymbolKind = 'digit' | 'lowercase' | 'uppercase' | 'special'
+type SymbolKind = 'digit' | 'lowercase' | 'uppercase' | 'special';
 
 interface ZodPasswordSymbolCheck {
-  kind: SymbolKind
-  message?: string
+  kind: SymbolKind;
+  message?: string;
 }
 
 type ZodPasswordCheck =
   | ZodPasswordSymbolCheck
   | { kind: 'minLength'; value: number; message?: string }
-  | { kind: 'maxLength'; value: number; message?: string }
+  | { kind: 'maxLength'; value: number; message?: string };
 
 export interface ZodPasswordDef extends ZodTypeDef {
-  checks: ZodPasswordCheck[]
+  checks: ZodPasswordCheck[];
 
-  typeName: ZodFirstPartyTypeKindExtended.ZodPassword
+  typeName: ZodFirstPartyTypeKindExtended.ZodPassword;
 }
 
 const SYMBOL_KINDS: SymbolKind[] = [
@@ -42,43 +42,43 @@ const SYMBOL_KINDS: SymbolKind[] = [
   'lowercase',
   'uppercase',
   'special',
-]
+];
 
 const REGEXPS: Record<SymbolKind, RegExp> = {
   digit: /\d/,
   lowercase: /[a-z]/,
   uppercase: /[A-Z]/,
   special: /[!?@#$%^&*{};.,:%№"|\\/()\-_+=<>`~[\]'"]/,
-}
+};
 
 function isSymbolCheck(
-  check: ZodPasswordCheck
+  check: ZodPasswordCheck,
 ): check is ZodPasswordSymbolCheck {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return SYMBOL_KINDS.includes(check.kind as any)
+  return SYMBOL_KINDS.includes(check.kind as any);
 }
 
 export class ZodPassword extends ZodType<string, ZodPasswordDef> {
   _parse(input: ParseInput): ParseReturnType<string> {
-    const parsedType = this._getType(input)
-    const context = this._getOrReturnCtx(input)
+    const parsedType = this._getType(input);
+    const context = this._getOrReturnCtx(input);
 
     if (parsedType !== ZodParsedType.string) {
       addIssueToContext(context, {
         code: ZodIssueCode.invalid_type,
         expected: ZodParsedType.string,
         received: context.parsedType,
-      })
+      });
 
-      return INVALID
+      return INVALID;
     }
 
-    const status = new ParseStatus()
+    const status = new ParseStatus();
 
     for (const check of this._def.checks) {
       if (isSymbolCheck(check)) {
-        const valid = REGEXPS[check.kind].test(input.data)
-        if (valid) continue
+        const valid = REGEXPS[check.kind].test(input.data);
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.custom,
@@ -87,12 +87,12 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
             isNestJsZod: true,
             code: `invalid_password_no_${check.kind}`,
           },
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'minLength') {
-        const valid = input.data.length >= check.value
-        if (valid) continue
+        const valid = input.data.length >= check.value;
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.too_small,
@@ -100,12 +100,12 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
           minimum: check.value,
           inclusive: true,
           message: check.message,
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       } else if (check.kind === 'maxLength') {
-        const valid = input.data.length <= check.value
-        if (valid) continue
+        const valid = input.data.length <= check.value;
+        if (valid) continue;
 
         addIssueToContext(context, {
           code: ZodIssueCode.too_big,
@@ -113,13 +113,13 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
           maximum: check.value,
           inclusive: true,
           message: check.message,
-        })
+        });
 
-        status.dirty()
+        status.dirty();
       }
     }
 
-    return { status: status.value, value: input.data }
+    return { status: status.value, value: input.data };
   }
 
   _replaceCheck(check: ZodPasswordCheck) {
@@ -128,7 +128,7 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
       checks: this._def.checks
         .filter((item) => item.kind !== check.kind)
         .concat(check),
-    })
+    });
   }
 
   static create = (params?: RawCreateParams): ZodPassword => {
@@ -136,31 +136,31 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
       checks: [],
       typeName: ZodFirstPartyTypeKindExtended.ZodPassword,
       ...processCreateParams(params),
-    })
-  }
+    });
+  };
 
   buildFullRegExp(): RegExp {
-    const lookaheads: string[] = []
+    const lookaheads: string[] = [];
 
     for (const check of this._def.checks) {
-      if (!isSymbolCheck(check)) continue
-      const regex = REGEXPS[check.kind]
-      lookaheads.push(`(?=.*${regex.source})`)
+      if (!isSymbolCheck(check)) continue;
+      const regex = REGEXPS[check.kind];
+      lookaheads.push(`(?=.*${regex.source})`);
     }
 
     if (lookaheads.length === 0) {
-      return /^.*$/
+      return /^.*$/;
     }
 
-    const union = lookaheads.join('')
-    return new RegExp(`^(?:${union}.*)$`)
+    const union = lookaheads.join('');
+    return new RegExp(`^(?:${union}.*)$`);
   }
 
   atLeastOne(kind: SymbolKind, message?: ErrorMessage) {
     return this._replaceCheck({
       kind,
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   min(length: number, message?: ErrorMessage) {
@@ -168,7 +168,7 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
       kind: 'minLength',
       value: length,
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   max(length: number, message?: ErrorMessage) {
@@ -176,20 +176,20 @@ export class ZodPassword extends ZodType<string, ZodPasswordDef> {
       kind: 'maxLength',
       value: length,
       ...normalizeErrorMessage(message),
-    })
+    });
   }
 
   isAtLeastOne(kind: SymbolKind) {
-    return hasCheck(this._def.checks, kind)
+    return hasCheck(this._def.checks, kind);
   }
 
   get minLength() {
-    return findCheck(this._def.checks, 'minLength')
+    return findCheck(this._def.checks, 'minLength');
   }
 
   get maxLength() {
-    return findCheck(this._def.checks, 'maxLength')
+    return findCheck(this._def.checks, 'maxLength');
   }
 }
 
-export const password = ZodPassword.create
+export const password = ZodPassword.create;
