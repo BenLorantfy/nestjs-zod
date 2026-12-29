@@ -364,6 +364,9 @@ function getSchemaMetadata(jsonSchema: JSONSchema.BaseSchema) {
       typeof schema.const !== 'undefined' ||
       schema.id ||
       'propertyNames' in schema ||
+      'contentEncoding' in schema ||
+      'contentMediaType' in schema ||
+      'contentSchema' in schema ||
       // OpenAPI 3.0 has no tuples
       Array.isArray(schema.prefixItems) ||
       typeof schema.exclusiveMinimum === 'number' ||

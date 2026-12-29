@@ -6,6 +6,7 @@ import {
   ApiBody,
   ApiOkResponse,
   ApiProperty,
+  ApiQuery,
   ApiResponse,
   DocumentBuilder,
   SwaggerModule,
@@ -3475,6 +3476,184 @@ describe('issue#368', () => {
     const doc = await getSwaggerDoc(ApiController);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
+  });
+});
+
+describe('issue#476 - content* keywords in OpenAPI 3.0', () => {
+  test('strips contentEncoding from base64 strings for OpenAPI 3.0', async () => {
+    class CredentialDto extends createZodDto(
+      z.object({
+        secret: z.base64(),
+      }),
+    ) {}
+
+    @Controller()
+    class CredentialController {
+      constructor() {}
+
+      @Post()
+      createCredential(@Body() credential: CredentialDto) {
+        return credential;
+      }
+    }
+
+    const doc = await getSwaggerDoc(CredentialController, {
+      version: '3.0',
+    });
+
+    expect(
+      get(doc, 'components.schemas.CredentialDto.properties.secret'),
+    ).toEqual({
+      type: 'string',
+      format: 'base64',
+      pattern: expect.any(String),
+    });
+    expect(JSON.stringify(doc)).not.toContain('contentEncoding');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('strips contentEncoding from file schemas for OpenAPI 3.0', async () => {
+    class UploadDto extends createZodDto(
+      z.object({
+        document: z.file(),
+      }),
+    ) {}
+
+    @Controller()
+    class UploadController {
+      constructor() {}
+
+      @Post()
+      upload(@Body() body: UploadDto) {
+        return body;
+      }
+    }
+
+    const doc = await getSwaggerDoc(UploadController, {
+      version: '3.0',
+    });
+
+    expect(
+      get(doc, 'components.schemas.UploadDto.properties.document'),
+    ).toEqual({
+      type: 'string',
+      format: 'binary',
+    });
+    expect(JSON.stringify(doc)).not.toContain('contentEncoding');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('strips contentEncoding from base64 query params for OpenAPI 3.0', async () => {
+    class QueryParamsDto extends createZodDto(
+      z.object({
+        secret: z.base64(),
+      }),
+    ) {}
+
+    @Controller()
+    class CredentialController {
+      constructor() {}
+
+      @Get()
+      getCredential(@Query() _query: QueryParamsDto) {
+        return {};
+      }
+    }
+
+    const doc = await getSwaggerDoc(CredentialController, {
+      version: '3.0',
+    });
+
+    expect(get(doc, 'paths./.get.parameters.0.schema')).toEqual({
+      type: 'string',
+      format: 'base64',
+      pattern: expect.any(String),
+    });
+    expect(JSON.stringify(doc)).not.toContain('contentEncoding');
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+
+  test('does not strip content* keywords from parameters that are not nestjs-zod DTOs', async () => {
+    class QueryParamsDto extends createZodDto(
+      z.object({
+        secret: z.base64(),
+      }),
+    ) {}
+
+    @Controller()
+    class CredentialController {
+      constructor() {}
+
+      @Get()
+      @ApiQuery({
+        name: 'manual',
+        required: false,
+        schema: {
+          type: 'string',
+          contentEncoding: 'base64',
+        } as any,
+      })
+      getCredential(
+        @Query() _query: QueryParamsDto,
+        @Query('manual') _manual?: string,
+      ) {
+        return {};
+      }
+    }
+
+    const doc = await getSwaggerDoc(CredentialController, {
+      version: '3.0',
+    });
+    const parameters = get(doc, 'paths./.get.parameters') as any[];
+
+    const secret = parameters.find((parameter) => parameter.name === 'secret');
+    expect(secret).not.toHaveProperty('contentEncoding');
+    expect(secret?.schema).not.toHaveProperty('contentEncoding');
+    expect(
+      parameters.find((parameter) => parameter.name === 'manual'),
+    ).toMatchObject({
+      name: 'manual',
+      schema: {
+        type: 'string',
+        contentEncoding: 'base64',
+      },
+    });
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  });
+
+  test('preserves contentEncoding for OpenAPI 3.1', async () => {
+    class CredentialDto extends createZodDto(
+      z.object({
+        secret: z.base64(),
+      }),
+    ) {}
+
+    @Controller()
+    class CredentialController {
+      constructor() {}
+
+      @Post()
+      createCredential(@Body() credential: CredentialDto) {
+        return credential;
+      }
+    }
+
+    const app = await createApp(CredentialController);
+    const doc = cleanupOpenApiDoc(
+      SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().setOpenAPIVersion('3.1.1').build(),
+      ),
+    );
+
+    expect(
+      get(doc, 'components.schemas.CredentialDto.properties.secret'),
+    ).toMatchObject({
+      type: 'string',
+      format: 'base64',
+      contentEncoding: 'base64',
+    });
     expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
 });
