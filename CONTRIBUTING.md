@@ -68,14 +68,6 @@ Write tests once, in `e2e-zod-latest-nest-latest`. That package uses the latest 
 // sync-tests:expected-versions latest, 3, 4.0.0
 ```
 
-Use `mini` and `4.0.0/mini` for `zod/mini`. A test that only runs on the latest Zod version still lists `latest`:
-
-```ts
-// sync-tests:expected-versions latest
-```
-
-NestJS copies are separate: the latest-Zod files are copied as a whole into the NestJS 11 packages.
-
 The other packages in `tests` keep copies of those tests between two markers:
 
 ```ts
