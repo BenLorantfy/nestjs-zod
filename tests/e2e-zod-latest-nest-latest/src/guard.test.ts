@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 type Source = 'body' | 'query' | 'params';
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should work with any source and with Schema or DTO', async () => {
   const UserSchema = z.object({
     username: z.string(),

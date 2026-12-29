@@ -17,16 +17,31 @@
     },
     {
       "files": ["src/**/*.test.ts"],
-      "excludeFiles": ["src/versions.test.ts"],
+      "excludeFiles": ["src/**/*.mini.test.ts", "src/versions.test.ts"],
       "rules": {
         "@nest-zod/require-version-tag": [
           "error",
           {
+            "source": "latest",
             "versions": {
               "3": "../e2e-zod-3-nest-latest",
               "4.0.0": "../e2e-zod-4.0.0-nest-latest",
               "4.0.0/mini": "../e2e-zod-4.0.0-nest-latest",
               "mini": "."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.mini.test.ts"],
+      "rules": {
+        "@nest-zod/require-version-tag": [
+          "error",
+          {
+            "source": "mini",
+            "versions": {
+              "4.0.0/mini": "../e2e-zod-4.0.0-nest-latest"
             }
           }
         ]

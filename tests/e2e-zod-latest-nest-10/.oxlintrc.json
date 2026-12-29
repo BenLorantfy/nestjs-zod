@@ -22,6 +22,7 @@
         "@nest-zod/require-version-tag": [
           "error",
           {
+            "source": "latest",
             "versions": {
               "3": "../e2e-zod-3-nest-10",
               "4.0.0": "../e2e-zod-4.0.0-nest-10"

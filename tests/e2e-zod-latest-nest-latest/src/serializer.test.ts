@@ -13,7 +13,7 @@ import request from 'supertest';
 import { z } from 'zod';
 import { setupApp } from './helpers';
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('interceptor should strip out password', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -48,7 +48,7 @@ test('interceptor should strip out password', async () => {
   expect(user.username).toBe('test');
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('wrong response shape should throw ZodSerializationException', async () => {
   const UserSchema = z.object({
     username: z.string(),
@@ -77,7 +77,7 @@ test('wrong response shape should throw ZodSerializationException', async () => 
   );
 });
 
-// sync-tests:copy-to none
+// sync-tests:expected-versions latest
 test('interceptor should not strip out password if no UserDto is defined', async () => {
   const testUser = {
     username: 'test',
@@ -106,7 +106,7 @@ test('interceptor should not strip out password if no UserDto is defined', async
   expect(user.username).toBe('test');
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should throw an error if the response is invalid', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -138,7 +138,7 @@ test('should throw an error if the response is invalid', async () => {
     });
 });
 
-// sync-tests:copy-to 3, 4.0.0, 4.0.0/mini, mini
+// sync-tests:expected-versions latest, 3, 4.0.0, 4.0.0/mini, mini
 test('should throw an error if the response is invalid when using arrays', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -170,7 +170,7 @@ test('should throw an error if the response is invalid when using arrays', async
     });
 });
 
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 test('should properly serialize when using array syntax', async () => {
   class BookDto extends createZodDto(
     z.object({
@@ -206,7 +206,7 @@ test('should properly serialize when using array syntax', async () => {
     });
 });
 
-// sync-tests:copy-to 4.0.0
+// sync-tests:expected-versions latest, 4.0.0
 test('should include input data in issues when reportInput is true', async () => {
   class BookDto extends createZodDto(
     z.object({

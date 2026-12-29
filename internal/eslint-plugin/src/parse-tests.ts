@@ -2,9 +2,9 @@ import ts from 'typescript';
 import { parseBlocks } from './parse-blocks.ts';
 
 /**
- * A test, together with the `// sync-tests:copy-to ...` tag that says which other versions
- * of zod it should be copied to. A `describe` with a tag is also treated as a
- * single test, since everything inside it is copied.
+ * A test, together with the `// sync-tests:expected-versions ...` tag that says
+ * which versions of zod it should run on. A `describe` with a tag is also
+ * treated as a single test, since everything inside it is copied.
  */
 interface TestNode {
   kind: 'test';
@@ -53,8 +53,8 @@ export interface ParsedTests {
   problems: Problem[];
 }
 
-const TAG_COMMENT = /^\/\/\s*sync-tests:copy-to(?:\s+(.*))?$/;
-const TAG_LINE = /^[ \t]*(\/\/\s*sync-tests:copy-to\b.*)$/gm;
+const TAG_COMMENT = /^\/\/\s*sync-tests:expected-versions(?:\s+(.*))?$/;
+const TAG_LINE = /^[ \t]*(\/\/\s*sync-tests:expected-versions\b.*)$/gm;
 
 /**
  * Finds the tests in a file. Tests inside a generated block are ignored, since
@@ -98,7 +98,7 @@ export function parseTests(text: string): ParsedTests {
       const tag = parseTag(comments[comments.length - 1], start);
       if (!tag) {
         problems.push({
-          message: `${describeTest(call)} needs a tag directly above it, or above the \`describe\` around it, that says which other versions of zod it runs on, e.g. \`// sync-tests:copy-to 4.0.0\`, or \`// sync-tests:copy-to none\``,
+          message: `${describeTest(call)} needs a tag directly above it, or above the \`describe\` around it, that says which versions of zod it runs on, e.g. \`// sync-tests:expected-versions latest, 4.0.0\``,
           start,
           end: call.expression.getEnd(),
         });
@@ -154,19 +154,10 @@ export function parseTests(text: string): ParsedTests {
     if (tag.versions.includes('')) {
       problems.push({
         message:
-          'List the versions separated by commas, or use `// sync-tests:copy-to none`',
+          'List the versions separated by commas, e.g. `// sync-tests:expected-versions latest, 4.0.0`',
         start: tag.start,
         end: tag.end,
       });
-    } else if (tag.versions.includes('none')) {
-      if (tag.versions.length > 1) {
-        problems.push({
-          message: '`none` can not be combined with other versions',
-          start: tag.start,
-          end: tag.end,
-        });
-      }
-      tag.versions = [];
     }
     return tag;
   }

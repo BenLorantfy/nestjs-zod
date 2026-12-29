@@ -5,6 +5,7 @@ import { requireVersionTag } from './require-version-tag.ts';
 const filename = join(__dirname, '../../fixtures/latest/src/books.test.ts');
 const options = [
   {
+    source: 'latest',
     versions: {
       '3': '../v3',
       '4.0.0': '../v4',
@@ -26,37 +27,37 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'version with a copy',
       filename,
       options,
-      code: "// sync-tests:copy-to 3\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 3\ntest('a', () => {});",
     },
     {
       name: 'version with a copy in a file with another name, in the same package',
       filename,
       options,
-      code: "// sync-tests:copy-to mini\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, mini\ntest('a', () => {});",
     },
     {
-      name: 'none',
+      name: 'only the source version',
       filename,
       options,
-      code: "// sync-tests:copy-to none\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest\ntest('a', () => {});",
     },
     {
       name: 'inside a describe, below another comment',
       filename,
       options,
-      code: "describe('a', () => {\n  // Why\n  // sync-tests:copy-to 3\n  it.each([1])('b', () => {});\n});",
+      code: "describe('a', () => {\n  // Why\n  // sync-tests:expected-versions latest, 3\n  it.each([1])('b', () => {});\n});",
     },
     {
       name: 'tag on a describe applies to all tests inside it',
       filename,
       options,
-      code: "// sync-tests:copy-to 3\ndescribe('a', () => {\n  test('b', () => {});\n\n  describe('c', () => {\n    for (const d of [1]) test('e', () => {});\n  });\n});",
+      code: "// sync-tests:expected-versions latest, 3\ndescribe('a', () => {\n  test('b', () => {});\n\n  describe('c', () => {\n    for (const d of [1]) test('e', () => {});\n  });\n});",
     },
     {
       name: 'tag on a describe inside another describe',
       filename,
       options,
-      code: "describe('a', () => {\n  // sync-tests:copy-to 3\n  describe.each([1])('b', () => {\n    test('c', () => {});\n  });\n});",
+      code: "describe('a', () => {\n  // sync-tests:expected-versions latest, 3\n  describe.each([1])('b', () => {\n    test('c', () => {});\n  });\n});",
     },
     {
       name: 'code that is not a test',
@@ -70,7 +71,7 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'tag inside a describe that already has a tag',
       filename,
       options,
-      code: "// sync-tests:copy-to 3\ndescribe('a', () => {\n  // sync-tests:copy-to none\n  test('b', () => {});\n});",
+      code: "// sync-tests:expected-versions latest, 3\ndescribe('a', () => {\n  // sync-tests:expected-versions latest\n  test('b', () => {});\n});",
       errors: [
         {
           message: /^The `describe` around this tag already has a tag/,
@@ -82,14 +83,14 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'unknown version on a describe',
       filename,
       options,
-      code: "// sync-tests:copy-to 5\ndescribe('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 5\ndescribe('a', () => {});",
       errors: [{ message: /^Unknown version `5`/, line: 1 }],
     },
     {
       name: 'test next to a describe with a tag',
       filename,
       options,
-      code: "// sync-tests:copy-to 3\ndescribe('a', () => {});\ntest('b', () => {});",
+      code: "// sync-tests:expected-versions latest, 3\ndescribe('a', () => {});\ntest('b', () => {});",
       errors: [{ message: /^Test 'b' needs a tag/, line: 3 }],
     },
     {
@@ -110,7 +111,7 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'blank line between the tag and the test',
       filename,
       options,
-      code: "// sync-tests:copy-to 3\n\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 3\n\ntest('a', () => {});",
       errors: [
         {
           message: 'This tag is not directly above a test or `describe`',
@@ -130,11 +131,11 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'unknown version',
       filename,
       options,
-      code: "// sync-tests:copy-to 5\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 5\ntest('a', () => {});",
       errors: [
         {
           message:
-            'Unknown version `5`. Expected `none` or one of: 3, 4.0.0, mini, missing',
+            'Unknown version `5`. Expected one of: latest, 3, 4.0.0, mini, missing',
         },
       ],
     },
@@ -142,11 +143,11 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'empty version',
       filename,
       options,
-      code: "// sync-tests:copy-to 3,\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 3,\ntest('a', () => {});",
       errors: [
         {
           message:
-            'List the versions separated by commas, or use `// sync-tests:copy-to none`',
+            'List the versions separated by commas, e.g. `// sync-tests:expected-versions latest, 4.0.0`',
         },
       ],
     },
@@ -154,21 +155,21 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'no versions',
       filename,
       options,
-      code: "// sync-tests:copy-to\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions\ntest('a', () => {});",
       errors: [{ message: /^List the versions separated by commas/ }],
     },
     {
-      name: 'none combined with a version',
+      name: 'missing source version',
       filename,
       options,
-      code: "// sync-tests:copy-to none, 3\ntest('a', () => {});",
-      errors: [{ message: '`none` can not be combined with other versions' }],
+      code: "// sync-tests:expected-versions 3\ntest('a', () => {});",
+      errors: [{ message: 'Include `latest` in the expected versions' }],
     },
     {
       name: 'package does not exist',
       filename,
       options,
-      code: "// sync-tests:copy-to missing\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, missing\ntest('a', () => {});",
       errors: [
         { message: 'Tagged for missing, but ../missing does not exist' },
       ],
@@ -177,7 +178,7 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
       name: 'no file in the package copies from this file',
       filename,
       options,
-      code: "// sync-tests:copy-to 4.0.0\ntest('a', () => {});",
+      code: "// sync-tests:expected-versions latest, 4.0.0\ntest('a', () => {});",
       errors: [
         {
           message:
@@ -188,8 +189,8 @@ new RuleTester().run('require-version-tag', requireVersionTag, {
     {
       name: 'package only copies the tests of another version',
       filename,
-      options: [{ versions: { '4.0.0': '../v3' } }],
-      code: "// sync-tests:copy-to 4.0.0\ntest('a', () => {});",
+      options: [{ source: 'latest', versions: { '4.0.0': '../v3' } }],
+      code: "// sync-tests:expected-versions latest, 4.0.0\ntest('a', () => {});",
       errors: [{ message: /^Tagged for 4.0.0, but no file in \.\.\/v3/ }],
     },
   ],

@@ -70,8 +70,8 @@ export function parseBlocks(text: string) {
         });
       }
       openBlock = undefined;
-    } else if (type !== 'copy-to') {
-      // `copy-to` is the tag above a test, see `parse-tests.ts`
+    } else if (type !== 'expected-versions') {
+      // `expected-versions` is the tag above a test, see `parse-tests.ts`
       problems.push({ message: 'Unknown sync-tests marker', start, end });
     }
   }

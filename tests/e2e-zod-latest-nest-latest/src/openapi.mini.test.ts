@@ -9,7 +9,7 @@ beforeEach(() => {
   z.globalRegistry.clear();
 });
 
-// sync-tests:copy-to 4.0.0/mini
+// sync-tests:expected-versions mini, 4.0.0/mini
 describe('tuples in OpenAPI 3.0', () => {
   // zod v4 documents tuples with 2020-12 `prefixItems`.  OpenAPI 3.0 has no
   // tuples, so they are documented as an array of their member types, like

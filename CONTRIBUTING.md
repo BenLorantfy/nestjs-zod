@@ -62,11 +62,19 @@ There is one package in `tests` for each combination of:
 - zod: `latest`, `4.0.0` (the oldest version of zod 4) and `3`. The first two also test `zod/mini`
 - NestJS: `latest`, `11` and `10`
 
-Write tests once, in `e2e-zod-latest-nest-latest`. That package uses the latest zod and the latest NestJS. Each test there has a comment that lists the other versions it should run on:
+Write tests once, in `e2e-zod-latest-nest-latest`. That package uses the latest zod and the latest NestJS. Each test there has a comment that lists the Zod versions it should run on:
 
 ```ts
-// sync-tests:copy-to 3, 4.0.0
+// sync-tests:expected-versions latest, 3, 4.0.0
 ```
+
+Use `mini` and `4.0.0/mini` for `zod/mini`. A test that only runs on the latest Zod version still lists `latest`:
+
+```ts
+// sync-tests:expected-versions latest
+```
+
+NestJS copies are separate: the latest-Zod files are copied as a whole into the NestJS 11 packages.
 
 The other packages in `tests` keep copies of those tests between two markers:
 
