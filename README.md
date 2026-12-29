@@ -10,7 +10,7 @@
 <br/>
 <p align="center">
   <a href="https://github.com/BenLorantfy/nestjs-zod/actions?query=branch%3Amain">
-    <img src="https://github.com/BenLorantfy/nestjs-zod/actions/workflows/test-and-build.yml/badge.svg?event=push&branch=main" alt="nestjs-zod CI Status" />
+    <img src="https://github.com/BenLorantfy/nestjs-zod/actions/workflows/ci.yml/badge.svg?event=push&branch=main" alt="nestjs-zod CI Status" />
   </a>
   <a href="https://opensource.org/licenses/MIT" rel="nofollow">
     <img src="https://img.shields.io/github/license/BenLorantfy/nestjs-zod" alt="License">
@@ -202,7 +202,7 @@ Alternatively, you can follow the manual setup steps below
 
     </details>
 
-Check out the [example app](./packages/example/) for a full example of how to integrate `nestjs-zod` in your nestjs application
+Check out the [example app](./examples/example/) for a full example of how to integrate `nestjs-zod` in your nestjs application
 
 ## Documentation
 
@@ -222,6 +222,7 @@ Check out the [example app](./packages/example/) for a full example of how to in
   - [`cleanupOpenApiDoc` (Ensure proper OpenAPI output)](#cleanupopenapidoc-ensure-proper-openapi-output)
   - [Output schemas](#output-schemas)
   - [Codecs](#codecs)
+  - [Metadata](#metadata)
   - [Reusable schemas](#reusable-schemas)
   - [`zodV3ToOpenAPI` (⚠️ DEPRECATED)](#zodv3toopenapi-deprecated)
 - [`validate` (⚠️ DEPRECATED)](#validate-deprecated)
@@ -579,12 +580,12 @@ If the zod response serialization fails, then `nestjs-zod` will throw a `ZodSeri
 
 You can customize the exception and HTTP response handling `ZodSerializationException` inside an [exception filter](https://docs.nestjs.com/exception-filters)
 
-See the example app [here](/packages/example/src/http-exception.filter.ts) for more information.
+See the example app [here](/examples/example/src/http-exception.filter.ts) for more information.
 
 ### OpenAPI (Swagger) support
 
 > [!NOTE]
-> For additional documentation, follow [Nest.js' Swagger Module Guide](https://docs.nestjs.com/openapi/introduction), or you can see the example application [here](/packages/example/)
+> For additional documentation, follow [Nest.js' Swagger Module Guide](https://docs.nestjs.com/openapi/introduction), or you can see the example application [here](/examples/example/)
 
 If you have `@nestjs/swagger` setup, documentation will automatically be generated for:
 - Request bodies, if you use `@Body() body: MyDto`
@@ -613,11 +614,11 @@ Cleans up the generated OpenAPI doc by applying some post-processing and ensurin
   - `3.1` - Generates schemas that take advantage of OpenAPI 3.1 syntax.  See table below for more information
   - `3.0` - Generates schemas that are compatible with OpenAPI 3.0.  See table below for more information
 
-|         | 3.0                                   | 3.1                                                |
-|---------|---------------------------------------|----------------------------------------------------|
-| null    | `{ type: 'string', nullable: true }`  | `{ anyOf: [{ type: 'string'}, { type: 'null' }] }` |
-| literal | `{ type: 'string', enum: ['hello'] }` | `{ type: 'string', const: 'hello' }`               |
-| id      | _Omitted_                             | `{ id: 'Author', type: 'object', ... }`            |
+|         | 3.0                                   | 3.1                                     |
+|---------|---------------------------------------|-----------------------------------------|
+| null    | `{ type: 'string', nullable: true }`  | `{ type: ['string', 'null'] }`          |
+| literal | `{ type: 'string', enum: ['hello'] }` | `{ type: 'string', const: 'hello' }`    |
+| id      | _Omitted_                             | `{ id: 'Author', type: 'object', ... }` |
 
 ##### Example
 To complete the swagger integration/setup, `cleanupOpenApiDoc` needs to be called with the generated open api doc, like so:
@@ -692,7 +693,40 @@ class BookController {
   }
 }
 ```
-See the example app [here](/packages/example/src/people/people.dto.ts) for a full example.
+See the example app [here](/examples/example/src/people/people.dto.ts) for a full example.
+
+#### Metadata
+Fields set with [`.meta()`](https://zod.dev/metadata) are added to the schema in the OpenAPI document.  This can be used to add descriptions, examples, etc. that are displayed in SwaggerUI:
+```ts
+class UserDto extends createZodDto(
+  z.object({
+    name: z.string().meta({ description: 'Full name', example: 'John Doe' }),
+    age: z.number().meta({ example: 42 }),
+    nickname: z.string().optional().meta({ deprecated: true }),
+  }),
+) {}
+```
+Will result in this OpenAPI document:
+```json
+{
+  "components": {
+    "schemas": {
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "Full name", "example": "John Doe" },
+          "age": { "type": "number", "example": 42 },
+          "nickname": { "type": "string", "deprecated": true }
+        },
+        "required": ["name", "age"]
+      }
+    }
+  },
+  // ...
+}
+```
+
+Note that `id` has a special meaning, see [Reusable schemas](#reusable-schemas).
 
 #### Reusable schemas
 You can also externalize and reuse schemas across multiple DTOs.  If you add `.meta({ id: "MySchema" })` to any zod schema, then that schema will be added directly to `components.schemas` in the OpenAPI documentation.  For example, this code:

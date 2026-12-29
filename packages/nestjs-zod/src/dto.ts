@@ -1,6 +1,11 @@
 import { UnknownSchema } from './types';
 import type * as z3 from 'zod/v3';
-import { toJSONSchema, $ZodType, JSONSchema } from 'zod/v4/core';
+import {
+  toJSONSchema,
+  globalRegistry,
+  $ZodType,
+  JSONSchema,
+} from 'zod/v4/core';
 import { assert } from './assert';
 import {
   DEFS_KEY,
@@ -12,6 +17,7 @@ import {
   SELF_REQUIRED_KEY,
   PARENT_METADATA_KEY,
   USES_THREE_POINT_ONE_SYNTAX_KEY,
+  TYPE_ARRAY_KEY,
 } from './const';
 import { walkJsonSchema } from './utils';
 import { zodV3ToOpenAPI } from './zodV3ToOpenApi';
@@ -25,6 +31,7 @@ export interface ZodDto<
   isZodDto: true;
   schema: TSchema;
   codec: TCodec;
+  [ioSymbol]?: 'input' | 'output';
   create(input: unknown): ReturnType<TSchema['parse']>;
   Output: ZodDto<UnknownSchema, TCodec>;
   _OPENAPI_METADATA_FACTORY(): unknown;
@@ -103,6 +110,9 @@ function openApiMetadataFactory({
     ...generatedJsonSchema
   } = generateJsonSchema(schema, io);
 
+  const zodId = '_zod' in schema ? globalRegistry.get(schema)?.id : undefined;
+  const rootId = zodId && io === 'output' ? `${zodId}_Output` : zodId;
+
   /**
    * nestjs expects us to return a record of properties
    *
@@ -119,7 +129,6 @@ function openApiMetadataFactory({
   } = !isObjectTypeWithProperties(generatedJsonSchema)
     ? {
         type: 'object' as const,
-        id: generatedJsonSchema.id,
         title: generatedJsonSchema.title,
         properties: {
           root: {
@@ -156,8 +165,17 @@ function openApiMetadataFactory({
       // An empty string is not a valid value for `type` as per jsonSchema
       // standards, but we clean this up and remove this field in
       // `cleanupOpenApiDoc`
-      type: propertySchema.type || '',
+      type: typeof propertySchema.type === 'string' ? propertySchema.type : '',
     };
+
+    // zod >= 4.5 emits unions of bare types (e.g. `z.string().nullable()`) as
+    // `type: ['string', 'null']`.  nestjs/swagger interprets an array-valued
+    // `type` as its `[String]` nested-array shorthand and would turn this
+    // into `{ type: 'array', items: { type: 'string' } }`.  So we stash the
+    // array here and restore it in `cleanupOpenApiDoc`
+    if (Array.isArray(propertySchema.type)) {
+      newPropertySchema[TYPE_ARRAY_KEY] = propertySchema.type;
+    }
 
     if (usesThreePointOneSyntax) {
       newPropertySchema[USES_THREE_POINT_ONE_SYNTAX_KEY] = true;
@@ -207,8 +225,8 @@ function openApiMetadataFactory({
     // nestjs expects us to return a record of properties, instead of a
     // proper jsonschema.  This means `id` is lost.  So here, we add it
     // back to each property, under a custom field name
-    if (jsonSchema.id) {
-      newPropertySchema[PARENT_ID_KEY] = jsonSchema.id;
+    if (rootId) {
+      newPropertySchema[PARENT_ID_KEY] = rootId;
     }
 
     if (typeof jsonSchema.additionalProperties === 'boolean') {
@@ -252,11 +270,6 @@ function generateJsonSchema(
     '_zod' in schema
       ? toJSONSchema(schema, {
           io,
-          override: ({ jsonSchema }) => {
-            if (io === 'output' && 'id' in jsonSchema) {
-              jsonSchema.id = `${jsonSchema.id}_Output`;
-            }
-          },
         })
       : zodV3ToOpenAPI(schema);
 
@@ -265,81 +278,73 @@ function generateJsonSchema(
       ? generatedJsonSchema.$defs
       : undefined;
 
-  // Ensure the $ref is pointing to the correct schema
   // @ts-expect-error FIXME
-  const newSchema = fixRefsToPointById(generatedJsonSchema, $defs);
+  const newSchema = cleanupRefs(generatedJsonSchema, io);
 
-  // Ensure the key in the $defs object is the same as the id of the schema
   const newDefs: Record<string, JSONSchema.BaseSchema> = {};
   Object.entries($defs || {}).forEach(([defKey, defValue]) => {
-    if (defValue.id) {
-      const newKey = defValue.id || defKey;
-      if (newDefs[newKey]) {
-        throw new Error(`[nestjs-zod] Duplicate id in $defs: ${newKey}`);
-      }
-      newDefs[newKey] = fixRefsToPointById(defValue, $defs);
-    } else {
-      newDefs[defKey] = fixRefsToPointById(defValue, $defs);
+    const newKey = io === 'output' ? `${defKey}_Output` : defKey;
+    if (newDefs[newKey]) {
+      throw new Error(`[nestjs-zod] Duplicate id in $defs: ${newKey}`);
     }
+    newDefs[newKey] = cleanupRefs(defValue, io);
   });
 
   if ($defs) {
     newSchema.$defs = newDefs;
   }
 
+  // zod >= 4.5 extracts a named root (`schema.meta({ id })`) into `$defs`
+  // and leaves the root as `{ $ref: '#/$defs/<id>' }`.  nestjs/swagger needs
+  // real properties, so splice that def back in as the root (the pre-4.5
+  // shape).  `$ref`s have already been `_Output`-suffixed, so the def key
+  // matches the rewritten ref.
+  const rootRef = newSchema.$ref;
+  if (
+    typeof rootRef === 'string' &&
+    rootRef.startsWith('#/$defs/') &&
+    newSchema.$defs
+  ) {
+    const defKey = rootRef.replace('#/$defs/', '');
+    const def = newSchema.$defs[defKey];
+    if (def) {
+      delete newSchema.$defs[defKey];
+      const remainingDefs = newSchema.$defs;
+      delete newSchema.$ref;
+      delete newSchema.$defs;
+
+      Object.assign(newSchema, def);
+
+      if (Object.keys(remainingDefs).length > 0) {
+        newSchema.$defs = remainingDefs;
+      }
+    }
+  }
+
   return newSchema;
 }
 
 /**
- * Changes all $refs in a schema to point based off the schema's ID, not the
- * keys of the $defs object.  For example, given this schema:
- * ```json
- * {
- *  type: "object",
- *  properties: {
- *    author: {
- *      $ref: "#/$defs/Author"
- *    }
- *  }
- * }
- * ```
- * and this $defs object:
- * ```json
- * {
- *   Author: {
- *    id: "Author_Output",
- *    type: "object",
- *    properties: {
- *      // ...
- *    }
- *  }
- * }
- * ```
- * It will return this schema:
- * ```json
- * {
- *  type: "object",
- *  properties: {
- *    author: {
- *      $ref: "#/$defs/Author_Output"
- *    }
- *  }
- * }
- * ```
+ * Suffixes refs with `_Output` if `io` is `output`
+ *
+ * Also removes the `id` field from the schema, since this is not a valid
+ * openapi field.  Some earlier versions of zod 4 included `id`
  */
-function fixRefsToPointById(
+function cleanupRefs(
   rootSchema: JSONSchema.JSONSchema,
-  $defs: Record<string, JSONSchema.JSONSchema> | undefined,
+  io: 'input' | 'output',
 ) {
   return walkJsonSchema(
     rootSchema,
     (schema) => {
       if (schema.$ref && schema.$ref.startsWith('#/$defs/')) {
         const defKey = schema.$ref.replace('#/$defs/', '');
-        const defId = $defs?.[defKey].id;
-        if (defId) {
-          schema.$ref = `#/$defs/${defId}`;
+        if (defKey && io === 'output') {
+          schema.$ref = `#/$defs/${defKey}_Output`;
         }
+      }
+      if ('id' in schema) {
+        delete schema['id'];
       }
       return schema;
     },
@@ -353,9 +358,17 @@ function getSchemaMetadata(jsonSchema: JSONSchema.BaseSchema) {
   walkJsonSchema(jsonSchema, (schema) => {
     if (
       schema.type === 'null' ||
-      schema.const ||
+      // OpenAPI 3.0 requires `type` to be a single string
+      Array.isArray(schema.type) ||
+      // Not a truthiness check: `z.literal('')`, `0` and `false` are `const`s too
+      typeof schema.const !== 'undefined' ||
       schema.id ||
       'propertyNames' in schema ||
+      'contentEncoding' in schema ||
+      'contentMediaType' in schema ||
+      'contentSchema' in schema ||
+      // OpenAPI 3.0 has no tuples
+      Array.isArray(schema.prefixItems) ||
       typeof schema.exclusiveMinimum === 'number' ||
       typeof schema.exclusiveMaximum === 'number'
     ) {

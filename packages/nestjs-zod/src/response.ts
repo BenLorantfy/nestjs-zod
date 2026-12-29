@@ -161,7 +161,6 @@ export function ZodResponse<TSchema extends UnknownSchema>({
   assert(ApiResponse, 'ZodResponse requires @nestjs/swagger to be installed');
 
   if (Array.isArray(type)) {
-    // @ts-expect-error FIXME
     assert(
       type[0][ioSymbol] !== 'output',
       'There is no need to use Dto.Output with ZodResponse',
@@ -180,10 +179,10 @@ export function ZodResponse<TSchema extends UnknownSchema>({
               : type[0],
           ],
         }),
+        RequirePassthrough(),
       ],
     );
   } else {
-    // @ts-expect-error FIXME
     assert(
       type[ioSymbol] !== 'output',
       'There is no need to use Dto.Output with ZodResponse',
@@ -198,7 +197,37 @@ export function ZodResponse<TSchema extends UnknownSchema>({
           description,
           type: !type.codec && '_zod' in type.schema ? type.Output : type,
         }),
+        RequirePassthrough(),
       ],
     );
   }
+}
+
+const ROUTE_ARGS_METADATA = '__routeArguments__';
+const RESPONSE_PASSTHROUGH_METADATA = '__responsePassthrough__';
+const RESPONSE_PARAMTYPE = '1';
+
+function RequirePassthrough(): MethodDecorator {
+  return (target, propertyKey) => {
+    const args: Record<string, unknown> =
+      Reflect.getMetadata(
+        ROUTE_ARGS_METADATA,
+        target.constructor,
+        propertyKey,
+      ) || {};
+    const hasResponseParam = Object.keys(args).some((key) =>
+      key.startsWith(`${RESPONSE_PARAMTYPE}:`),
+    );
+    if (hasResponseParam) {
+      const passthrough = Reflect.getMetadata(
+        RESPONSE_PASSTHROUGH_METADATA,
+        target.constructor,
+        propertyKey,
+      );
+      assert(
+        passthrough === true,
+        '@ZodResponse requires the passthrough option to be set (e.g. @Res({ passthrough: true })) when using @Res(). Using @Res() without passthrough bypasses the serialization interceptor.',
+      );
+    }
+  };
 }
