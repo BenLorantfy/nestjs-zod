@@ -54,7 +54,7 @@
 </a>
 
 > [!NOTE]
-> Even though Nestjs 12 is released with standard schema support, you likely still will want to use this library if you're using zod.  See [this discussion post](https://github.com/BenLorantfy/nestjs-zod/discussions/352#discussioncomment-20886169) for more details.
+> Even though Nestjs 12 is released with [standard schema support](https://docs.nestjs.com/application/validation#schema-based-validation), you will probably still want to use this library if you're using zod.  See [this discussion post](https://github.com/BenLorantfy/nestjs-zod/discussions/352#discussioncomment-20886169) for more details.
 
 ## Getting Started
 
