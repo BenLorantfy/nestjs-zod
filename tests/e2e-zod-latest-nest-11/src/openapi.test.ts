@@ -180,45 +180,43 @@ test('unions', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-describe('issue#505', () => {
-  test('converts falsy literals to enum in OpenAPI 3.0', async () => {
-    // `z.literal('')`, `0` and `false` are 2020-12 `const`s too.  Nothing else
-    // in this DTO is 3.1 syntax, so they alone must trigger the conversion
-    class BookDto extends createZodDto(
-      z.object({
-        subtitle: z.literal(''),
-        edition: z.literal(0),
-        archived: z.literal(false),
-      }),
-    ) {}
+test('issue#505 - converts falsy literals to enum in OpenAPI 3.0', async () => {
+  // `z.literal('')`, `0` and `false` are 2020-12 `const`s too.  Nothing else
+  // in this DTO is 3.1 syntax, so they alone must trigger the conversion
+  class BookDto extends createZodDto(
+    z.object({
+      subtitle: z.literal(''),
+      edition: z.literal(0),
+      archived: z.literal(false),
+    }),
+  ) {}
 
-    @Controller()
-    class BookController {
-      constructor() {}
+  @Controller()
+  class BookController {
+    constructor() {}
 
-      @Post()
-      createBook(@Body() book: BookDto) {
-        return book;
-      }
+    @Post()
+    createBook(@Body() book: BookDto) {
+      return book;
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController);
-    expect(get(doc, 'components.schemas.BookDto.properties.subtitle')).toEqual({
-      type: 'string',
-      enum: [''],
-    });
-    expect(get(doc, 'components.schemas.BookDto.properties.edition')).toEqual({
-      type: 'number',
-      enum: [0],
-    });
-    expect(get(doc, 'components.schemas.BookDto.properties.archived')).toEqual({
-      type: 'boolean',
-      enum: [false],
-    });
-    expect(JSON.stringify(doc)).not.toContain('"const"');
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  const doc = await getSwaggerDoc(BookController);
+  expect(get(doc, 'components.schemas.BookDto.properties.subtitle')).toEqual({
+    type: 'string',
+    enum: [''],
   });
+  expect(get(doc, 'components.schemas.BookDto.properties.edition')).toEqual({
+    type: 'number',
+    enum: [0],
+  });
+  expect(get(doc, 'components.schemas.BookDto.properties.archived')).toEqual({
+    type: 'boolean',
+    enum: [false],
+  });
+  expect(JSON.stringify(doc)).not.toContain('"const"');
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 describe('issue#504 - tuples in OpenAPI 3.0', () => {
@@ -869,46 +867,44 @@ describe('issue#349', () => {
   });
 });
 
-describe('issue#374', () => {
-  test('adds null literal to enum array when nullable', async () => {
-    class BookDto extends createZodDto(
-      z.object({
-        tag: z.enum(['a', 'b']).nullable(),
-      }),
-    ) {}
+test('issue#374 - adds null literal to enum array when nullable', async () => {
+  class BookDto extends createZodDto(
+    z.object({
+      tag: z.enum(['a', 'b']).nullable(),
+    }),
+  ) {}
 
-    @Controller()
-    class BookController {
-      constructor() {}
+  @Controller()
+  class BookController {
+    constructor() {}
 
-      @Post()
-      createBook(@Body() book: BookDto) {
-        return book;
-      }
+    @Post()
+    createBook(@Body() book: BookDto) {
+      return book;
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController);
-    expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
-      type: 'string',
-      enum: ['a', 'b', null],
-      nullable: true,
-    });
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-
-    await expect(testPayload(doc, { tag: 'a' })).resolves.toHaveProperty(
-      'status',
-      200,
-    );
-    await expect(testPayload(doc, { tag: null })).resolves.toHaveProperty(
-      'status',
-      200,
-    );
-    await expect(testPayload(doc, { tag: 'c' })).resolves.toHaveProperty(
-      'status',
-      400,
-    );
+  const doc = await getSwaggerDoc(BookController);
+  expect(get(doc, 'components.schemas.BookDto.properties.tag')).toEqual({
+    type: 'string',
+    enum: ['a', 'b', null],
+    nullable: true,
   });
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+
+  await expect(testPayload(doc, { tag: 'a' })).resolves.toHaveProperty(
+    'status',
+    200,
+  );
+  await expect(testPayload(doc, { tag: null })).resolves.toHaveProperty(
+    'status',
+    200,
+  );
+  await expect(testPayload(doc, { tag: 'c' })).resolves.toHaveProperty(
+    'status',
+    400,
+  );
 });
 
 test('nullable fields in referenced schema', async () => {
@@ -943,39 +939,37 @@ test('nullable fields in referenced schema', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-describe('issue#313', () => {
-  test('nullable fields with metadata', async () => {
-    const Author = z
-      .object({
-        name: z.string().nullable().meta({ example: 'John' }),
-      })
-      .meta({ id: 'Author' });
+test('issue#313 - nullable fields with metadata', async () => {
+  const Author = z
+    .object({
+      name: z.string().nullable().meta({ example: 'John' }),
+    })
+    .meta({ id: 'Author' });
 
-    class BookDto extends createZodDto(
-      z.object({
-        author: Author,
-      }),
-    ) {}
+  class BookDto extends createZodDto(
+    z.object({
+      author: Author,
+    }),
+  ) {}
 
-    @Controller()
-    class BookController {
-      constructor() {}
+  @Controller()
+  class BookController {
+    constructor() {}
 
-      @Post()
-      createBook(@Body() book: BookDto) {
-        return book;
-      }
+    @Post()
+    createBook(@Body() book: BookDto) {
+      return book;
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController);
-    expect(get(doc, 'components.schemas.Author.properties.name')).toEqual({
-      type: 'string',
-      nullable: true,
-      example: 'John',
-    });
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  const doc = await getSwaggerDoc(BookController);
+  expect(get(doc, 'components.schemas.Author.properties.name')).toEqual({
+    type: 'string',
+    nullable: true,
+    example: 'John',
   });
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test.each([true, false])('optional fields (cleanUp: %s)', async (cleanUp) => {
@@ -1428,80 +1422,73 @@ test('properly adds sub-schemas for array schemas', async () => {
   expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-describe('issue#304 - id and title for array schemas', () => {
-  test('array schema with .meta({ id }) uses id for OpenAPI schema name', async () => {
-    const BookSchema = z
-      .object({ title: z.string() })
-      .meta({ id: 'Book', title: 'Book' });
-    const BookListSchema = z
-      .array(BookSchema)
-      .meta({ id: 'BookList', title: 'BookList' });
+test('issue#304 - array schema with .meta({ id }) uses id for OpenAPI schema name', async () => {
+  const BookSchema = z
+    .object({ title: z.string() })
+    .meta({ id: 'Book', title: 'Book' });
+  const BookListSchema = z
+    .array(BookSchema)
+    .meta({ id: 'BookList', title: 'BookList' });
 
-    class BookListDto extends createZodDto(BookListSchema) {}
+  class BookListDto extends createZodDto(BookListSchema) {}
 
-    @Controller()
-    class BookController {
-      @Post()
-      @ApiOkResponse({ type: BookListDto.Output })
-      getBooks() {
-        return [];
-      }
+  @Controller()
+  class BookController {
+    @Post()
+    @ApiOkResponse({ type: BookListDto.Output })
+    getBooks() {
+      return [];
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController, {
-      version: '3.1',
-    });
-
-    expect(Object.keys(doc.components?.schemas || {})).toContain(
-      'BookList_Output',
-    );
-    expect(Object.keys(doc.components?.schemas || {})).not.toContain(
-      'BookListDto_Output',
-    );
-    expect(
-      get(
-        doc,
-        'paths./.post.responses.200.content.application/json.schema.$ref',
-      ),
-    ).toEqual('#/components/schemas/BookList_Output');
-    expect(get(doc, 'components.schemas.BookList_Output.title')).toEqual(
-      'BookList',
-    );
-    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
+  const doc = await getSwaggerDoc(BookController, {
+    version: '3.1',
   });
+
+  expect(Object.keys(doc.components?.schemas || {})).toContain(
+    'BookList_Output',
+  );
+  expect(Object.keys(doc.components?.schemas || {})).not.toContain(
+    'BookListDto_Output',
+  );
+  expect(
+    get(doc, 'paths./.post.responses.200.content.application/json.schema.$ref'),
+  ).toEqual('#/components/schemas/BookList_Output');
+  expect(get(doc, 'components.schemas.BookList_Output.title')).toEqual(
+    'BookList',
+  );
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-describe('issue#359', () => {
-  test('components.schemas entries do not include a top-level id field', async () => {
-    const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
+test('issue#359 - components.schemas entries do not include a top-level id field', async () => {
+  const Author = z.object({ name: z.string() }).meta({ id: 'Author' });
 
-    class BookDto extends createZodDto(
-      z
-        .object({
-          title: z.string(),
-          author: Author,
-        })
-        .meta({ id: 'Book' }),
-    ) {}
+  class BookDto extends createZodDto(
+    z
+      .object({
+        title: z.string(),
+        author: Author,
+      })
+      .meta({ id: 'Book' }),
+  ) {}
 
-    @Controller()
-    class BookController {
-      constructor() {}
+  @Controller()
+  class BookController {
+    constructor() {}
 
-      @Post()
-      createBook(@Body() book: BookDto) {
-        return book;
-      }
+    @Post()
+    createBook(@Body() book: BookDto) {
+      return book;
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController);
+  const doc = await getSwaggerDoc(BookController);
 
-    expect(doc.components?.schemas).toBeDefined();
-    for (const schemaName of Object.keys(doc.components!.schemas!)) {
-      expect(doc.components!.schemas![schemaName]).not.toHaveProperty('id');
-    }
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-  });
+  expect(doc.components?.schemas).toBeDefined();
+  for (const schemaName of Object.keys(doc.components!.schemas!)) {
+    expect(doc.components!.schemas![schemaName]).not.toHaveProperty('id');
+  }
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 test('query param union', async () => {
@@ -2696,95 +2683,91 @@ describe('issue#187', () => {
   });
 });
 
-describe('issue#188', () => {
-  test('nullable and union', async () => {
-    const NullableFieldAndUnionFieldSchema = z.object({
-      username: z.string().nullable(),
-      union: z.union([
-        z.object({
-          userId: z.string(),
-        }),
-        z.object({
-          roundId: z.string(),
-        }),
-      ]),
-    });
-
-    class NullableFieldAndUnionFieldDto extends createZodDto(
-      NullableFieldAndUnionFieldSchema,
-    ) {}
-
-    @Controller()
-    class ThingController {
-      @Get('thing')
-      async thing(@Body() _body: NullableFieldAndUnionFieldDto) {
-        throw new Error();
-      }
-    }
-
-    const doc = await getSwaggerDoc(ThingController);
-    expect(doc.components?.schemas).toEqual({
-      NullableFieldAndUnionFieldDto: {
-        properties: {
-          username: {
-            type: 'string',
-            nullable: true,
-          },
-          union: {
-            anyOf: [
-              {
-                properties: {
-                  userId: {
-                    type: 'string',
-                  },
-                },
-                required: ['userId'],
-                type: 'object',
-              },
-              {
-                properties: {
-                  roundId: {
-                    type: 'string',
-                  },
-                },
-                required: ['roundId'],
-                type: 'object',
-              },
-            ],
-          },
-        },
-        required: ['username', 'union'],
-        type: 'object',
-      },
-    });
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+test('issue#188 - nullable and union', async () => {
+  const NullableFieldAndUnionFieldSchema = z.object({
+    username: z.string().nullable(),
+    union: z.union([
+      z.object({
+        userId: z.string(),
+      }),
+      z.object({
+        roundId: z.string(),
+      }),
+    ]),
   });
+
+  class NullableFieldAndUnionFieldDto extends createZodDto(
+    NullableFieldAndUnionFieldSchema,
+  ) {}
+
+  @Controller()
+  class ThingController {
+    @Get('thing')
+    async thing(@Body() _body: NullableFieldAndUnionFieldDto) {
+      throw new Error();
+    }
+  }
+
+  const doc = await getSwaggerDoc(ThingController);
+  expect(doc.components?.schemas).toEqual({
+    NullableFieldAndUnionFieldDto: {
+      properties: {
+        username: {
+          type: 'string',
+          nullable: true,
+        },
+        union: {
+          anyOf: [
+            {
+              properties: {
+                userId: {
+                  type: 'string',
+                },
+              },
+              required: ['userId'],
+              type: 'object',
+            },
+            {
+              properties: {
+                roundId: {
+                  type: 'string',
+                },
+              },
+              required: ['roundId'],
+              type: 'object',
+            },
+          ],
+        },
+      },
+      required: ['username', 'union'],
+      type: 'object',
+    },
+  });
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-describe('issue#197 - returning primitives', () => {
-  test('should validate when returning primitive', async () => {
-    class ThingDto extends createZodDto(
-      z.object({
-        name: z.string(),
-      }),
-    ) {}
+test('issue#197 - should validate when returning primitive', async () => {
+  class ThingDto extends createZodDto(
+    z.object({
+      name: z.string(),
+    }),
+  ) {}
 
-    @Controller('things')
-    class ThingController {
-      @Get()
-      @ZodSerializerDto(ThingDto)
-      async thing() {
-        return 'hello';
-      }
+  @Controller('things')
+  class ThingController {
+    @Get()
+    @ZodSerializerDto(ThingDto)
+    async thing() {
+      return 'hello';
     }
+  }
 
-    const { app } = await setupApp(ThingController);
-    const response = await request(app.getHttpServer()).get('/things');
-    expect(response.status).toBe(500);
-    expect(response.body).toEqual({
-      message: 'Internal Server Error',
-      statusCode: 500,
-    });
+  const { app } = await setupApp(ThingController);
+  const response = await request(app.getHttpServer()).get('/things');
+  expect(response.status).toBe(500);
+  expect(response.body).toEqual({
+    message: 'Internal Server Error',
+    statusCode: 500,
   });
 });
 
@@ -2908,208 +2891,202 @@ describe('issue#196 - const support', () => {
   });
 });
 
-describe('issue#220', () => {
-  test('has correct references when there are multiple layers of reused schemas', async () => {
-    const AuthorSchema = z
-      .object({
-        id: z.string(),
-        name: z.string(),
-      })
-      .meta({ id: 'Author' });
+test('issue#220 - has correct references when there are multiple layers of reused schemas', async () => {
+  const AuthorSchema = z
+    .object({
+      id: z.string(),
+      name: z.string(),
+    })
+    .meta({ id: 'Author' });
 
-    const BookSchema = z
-      .object({
-        title: z.string(),
-        contributor: AuthorSchema,
-      })
-      .meta({ id: 'Book' });
+  const BookSchema = z
+    .object({
+      title: z.string(),
+      contributor: AuthorSchema,
+    })
+    .meta({ id: 'Book' });
 
-    const LibrarySchema = z
-      .object({
-        name: z.string(),
-        inventory: z.array(BookSchema),
-      })
-      .meta({ id: 'Library' });
+  const LibrarySchema = z
+    .object({
+      name: z.string(),
+      inventory: z.array(BookSchema),
+    })
+    .meta({ id: 'Library' });
 
-    class Book extends createZodDto(BookSchema) {}
-    class Library extends createZodDto(LibrarySchema) {}
+  class Book extends createZodDto(BookSchema) {}
+  class Library extends createZodDto(LibrarySchema) {}
 
-    @Controller('catalog')
-    class CatalogController {
-      @Get('library')
-      @ZodResponse({ type: Library })
-      async getLibrary() {
-        return {} as any;
-      }
-
-      @Get('books/:id')
-      @ZodResponse({ type: Book })
-      async getBook(@Param('id') _id: string) {
-        return {} as any;
-      }
+  @Controller('catalog')
+  class CatalogController {
+    @Get('library')
+    @ZodResponse({ type: Library })
+    async getLibrary() {
+      return {} as any;
     }
 
-    const doc = await getSwaggerDoc(CatalogController, {
-      version: '3.1',
-    });
-
-    expect(
-      get(
-        doc,
-        'paths./catalog/library.get.responses.default.content.application/json.schema.$ref',
-      ),
-    ).toEqual('#/components/schemas/Library_Output');
-    expect(
-      get(
-        doc,
-        'paths./catalog/books/{id}.get.responses.default.content.application/json.schema.$ref',
-      ),
-    ).toEqual('#/components/schemas/Book_Output');
-
-    expect(
-      get(
-        doc,
-        'components.schemas.Library_Output.properties.inventory.items.$ref',
-      ),
-    ).toEqual('#/components/schemas/Book_Output');
-    expect(
-      get(doc, 'components.schemas.Book_Output.properties.contributor.$ref'),
-    ).toEqual('#/components/schemas/Author_Output');
-
-    expect(get(doc, 'components.schemas.Book_Output')).toBeTruthy();
-    expect(get(doc, 'components.schemas.Library_Output')).toBeTruthy();
-    expect(get(doc, 'components.schemas.Author_Output')).toBeTruthy();
-
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
-  });
-});
-
-describe('issue#342', () => {
-  test('should convert const to enum for falsy values like 0', async () => {
-    const LiteralZeroFieldSchema = z.object({
-      price: z.string().nullable(),
-      paymentFrequency: z.union([
-        z.literal(0),
-        z.literal(3),
-        z.literal(12),
-        z.literal(36),
-      ]),
-      emptyString: z.literal(''),
-      falseBoolean: z.literal(false),
-    });
-
-    class NullableFieldAndUnionFieldDto extends createZodDto(
-      LiteralZeroFieldSchema,
-    ) {}
-
-    @Controller()
-    class ThingController {
-      @Post('thing')
-      async thing(@Body() body: NullableFieldAndUnionFieldDto) {
-        return body;
-      }
+    @Get('books/:id')
+    @ZodResponse({ type: Book })
+    async getBook(@Param('id') _id: string) {
+      return {} as any;
     }
+  }
 
-    const doc = await getSwaggerDoc(ThingController);
-
-    // Check that the DTO schema is referenced in the request body
-    expect(
-      get(
-        doc,
-        'paths./thing.post.requestBody.content.application/json.schema.$ref',
-      ),
-    ).toEqual('#/components/schemas/NullableFieldAndUnionFieldDto');
-
-    // Check the schema is generated correctly with enum values for literals including falsy values
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.price.type',
-      ),
-    ).toEqual('string');
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.price.nullable',
-      ),
-    ).toEqual(true);
-
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.paymentFrequency.anyOf.0.type',
-      ),
-    ).toEqual('number');
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.paymentFrequency.anyOf.0.enum',
-      ),
-    ).toEqual([0]);
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.emptyString.enum',
-      ),
-    ).toEqual(['']);
-    expect(
-      get(
-        doc,
-        'components.schemas.NullableFieldAndUnionFieldDto.properties.falseBoolean.enum',
-      ),
-    ).toEqual([false]);
-
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  const doc = await getSwaggerDoc(CatalogController, {
+    version: '3.1',
   });
+
+  expect(
+    get(
+      doc,
+      'paths./catalog/library.get.responses.default.content.application/json.schema.$ref',
+    ),
+  ).toEqual('#/components/schemas/Library_Output');
+  expect(
+    get(
+      doc,
+      'paths./catalog/books/{id}.get.responses.default.content.application/json.schema.$ref',
+    ),
+  ).toEqual('#/components/schemas/Book_Output');
+
+  expect(
+    get(
+      doc,
+      'components.schemas.Library_Output.properties.inventory.items.$ref',
+    ),
+  ).toEqual('#/components/schemas/Book_Output');
+  expect(
+    get(doc, 'components.schemas.Book_Output.properties.contributor.$ref'),
+  ).toEqual('#/components/schemas/Author_Output');
+
+  expect(get(doc, 'components.schemas.Book_Output')).toBeTruthy();
+  expect(get(doc, 'components.schemas.Library_Output')).toBeTruthy();
+  expect(get(doc, 'components.schemas.Author_Output')).toBeTruthy();
+
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
-describe('issue#208', () => {
-  test('should use deepObject style for query parameters that are objects by default', async () => {
-    class QueryParamsDto extends createZodDto(
-      z.object({
-        filter: z.object({
-          name: z.string().optional(),
-          age: z.number().optional(),
-        }),
+test('issue#342 - should convert const to enum for falsy values like 0', async () => {
+  const LiteralZeroFieldSchema = z.object({
+    price: z.string().nullable(),
+    paymentFrequency: z.union([
+      z.literal(0),
+      z.literal(3),
+      z.literal(12),
+      z.literal(36),
+    ]),
+    emptyString: z.literal(''),
+    falseBoolean: z.literal(false),
+  });
+
+  class NullableFieldAndUnionFieldDto extends createZodDto(
+    LiteralZeroFieldSchema,
+  ) {}
+
+  @Controller()
+  class ThingController {
+    @Post('thing')
+    async thing(@Body() body: NullableFieldAndUnionFieldDto) {
+      return body;
+    }
+  }
+
+  const doc = await getSwaggerDoc(ThingController);
+
+  // Check that the DTO schema is referenced in the request body
+  expect(
+    get(
+      doc,
+      'paths./thing.post.requestBody.content.application/json.schema.$ref',
+    ),
+  ).toEqual('#/components/schemas/NullableFieldAndUnionFieldDto');
+
+  // Check the schema is generated correctly with enum values for literals including falsy values
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.price.type',
+    ),
+  ).toEqual('string');
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.price.nullable',
+    ),
+  ).toEqual(true);
+
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.paymentFrequency.anyOf.0.type',
+    ),
+  ).toEqual('number');
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.paymentFrequency.anyOf.0.enum',
+    ),
+  ).toEqual([0]);
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.emptyString.enum',
+    ),
+  ).toEqual(['']);
+  expect(
+    get(
+      doc,
+      'components.schemas.NullableFieldAndUnionFieldDto.properties.falseBoolean.enum',
+    ),
+  ).toEqual([false]);
+
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+});
+
+test('issue#208 - should use deepObject style for query parameters that are objects by default', async () => {
+  class QueryParamsDto extends createZodDto(
+    z.object({
+      filter: z.object({
+        name: z.string().optional(),
+        age: z.number().optional(),
       }),
-    ) {}
+    }),
+  ) {}
 
-    @Controller()
-    class BookController {
-      constructor() {}
+  @Controller()
+  class BookController {
+    constructor() {}
 
-      @Get()
-      getBooks(@Query() _query: QueryParamsDto) {
-        return [];
-      }
+    @Get()
+    getBooks(@Query() _query: QueryParamsDto) {
+      return [];
     }
+  }
 
-    const doc = await getSwaggerDoc(BookController);
+  const doc = await getSwaggerDoc(BookController);
 
-    expect(get(doc, 'paths./.get.parameters')).toEqual([
-      {
-        in: 'query',
-        name: 'filter',
-        required: true,
-        style: 'deepObject',
-        schema: {
-          type: 'object',
-          properties: {
-            name: {
-              type: 'string',
-            },
-            age: {
-              type: 'number',
-            },
+  expect(get(doc, 'paths./.get.parameters')).toEqual([
+    {
+      in: 'query',
+      name: 'filter',
+      required: true,
+      style: 'deepObject',
+      schema: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+          },
+          age: {
+            type: 'number',
           },
         },
       },
-    ]);
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-  });
+    },
+  ]);
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
 describe('issue#154 - sets required field correctly for query parameters', () => {
@@ -3278,81 +3255,77 @@ describe('issue#154 - sets required field correctly for query parameters', () =>
   });
 });
 
-describe('issue#347', () => {
-  test('metadata on root schema are preserved', async () => {
-    const Schema = z
-      .object({
-        name: z.string(),
-      })
-      .meta({
-        description: 'Schema description',
-        example: { name: 'cool name' },
-      });
-
-    class Dto extends createZodDto(Schema) {}
-
-    @Controller()
-    class ApiController {
-      constructor() {}
-
-      @Post()
-      createBook(@Body() _: Dto) {
-        throw new Error();
-      }
-    }
-
-    const doc = await getSwaggerDoc(ApiController);
-    expect(get(doc, 'components.schemas.Dto.example')).toEqual({
-      name: 'cool name',
+test('issue#347 - metadata on root schema are preserved', async () => {
+  const Schema = z
+    .object({
+      name: z.string(),
+    })
+    .meta({
+      description: 'Schema description',
+      example: { name: 'cool name' },
     });
-    expect(get(doc, 'components.schemas.Dto.description')).toEqual(
-      'Schema description',
-    );
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+
+  class Dto extends createZodDto(Schema) {}
+
+  @Controller()
+  class ApiController {
+    constructor() {}
+
+    @Post()
+    createBook(@Body() _: Dto) {
+      throw new Error();
+    }
+  }
+
+  const doc = await getSwaggerDoc(ApiController);
+  expect(get(doc, 'components.schemas.Dto.example')).toEqual({
+    name: 'cool name',
   });
+  expect(get(doc, 'components.schemas.Dto.description')).toEqual(
+    'Schema description',
+  );
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
 });
 
-describe('issue#350', () => {
-  test('fixes $ref inside propertyNames for z.record(keySchema, valueSchema)', async () => {
-    const QueueName = z.string().meta({ id: 'QueueName' });
+test('issue#350 - fixes $ref inside propertyNames for z.record(keySchema, valueSchema)', async () => {
+  const QueueName = z.string().meta({ id: 'QueueName' });
 
-    class QueueMapDto extends createZodDto(
-      z.object({
-        queues: z.record(
-          QueueName,
-          z.object({
-            enabled: z.boolean(),
-          }),
-        ),
-      }),
-    ) {}
+  class QueueMapDto extends createZodDto(
+    z.object({
+      queues: z.record(
+        QueueName,
+        z.object({
+          enabled: z.boolean(),
+        }),
+      ),
+    }),
+  ) {}
 
-    @Controller()
-    class QueueController {
-      @Post('queues')
-      createQueues(@Body() body: QueueMapDto) {
-        return body;
-      }
+  @Controller()
+  class QueueController {
+    @Post('queues')
+    createQueues(@Body() body: QueueMapDto) {
+      return body;
     }
+  }
 
-    const doc = await getSwaggerDoc(QueueController, { version: '3.1' });
+  const doc = await getSwaggerDoc(QueueController, { version: '3.1' });
 
-    expect(
-      get(
-        doc,
-        'paths./queues.post.requestBody.content.application/json.schema.$ref',
-      ),
-    ).toEqual('#/components/schemas/QueueMapDto');
-    expect(
-      get(
-        doc,
-        'components.schemas.QueueMapDto.properties.queues.propertyNames.$ref',
-      ),
-    ).toEqual('#/components/schemas/QueueName');
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
-  });
+  expect(
+    get(
+      doc,
+      'paths./queues.post.requestBody.content.application/json.schema.$ref',
+    ),
+  ).toEqual('#/components/schemas/QueueMapDto');
+  expect(
+    get(
+      doc,
+      'components.schemas.QueueMapDto.properties.queues.propertyNames.$ref',
+    ),
+  ).toEqual('#/components/schemas/QueueName');
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0', () => {
@@ -3386,83 +3359,6 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
       additionalProperties: { type: 'number' },
     });
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-  });
-
-  test('issue#448 - removes propertyNames from nullable record schemas for OpenAPI 3.0', async () => {
-    class NullableRecordDto extends createZodDto(
-      z.object({
-        transferInfo: z.record(z.string(), z.any()).nullish(),
-      }),
-    ) {}
-
-    @Controller()
-    class NullableRecordController {
-      @Post()
-      create(@Body() body: NullableRecordDto) {
-        return body;
-      }
-    }
-
-    const app = await createApp(NullableRecordController);
-    const doc = cleanupOpenApiDoc(
-      SwaggerModule.createDocument(
-        app,
-        new DocumentBuilder().setOpenAPIVersion('3.0.0').build(),
-      ),
-    );
-
-    const transferInfo = get(
-      doc,
-      'components.schemas.NullableRecordDto.properties.transferInfo',
-    );
-
-    expect(transferInfo).not.toHaveProperty('propertyNames');
-    expect(transferInfo).toHaveProperty('nullable', true);
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-  });
-
-  test('issue#448 - converts const and exclusiveMinimum in nullable schemas for OpenAPI 3.0', async () => {
-    class NullableConversionsDto extends createZodDto(
-      z.object({
-        count: z.number().positive().nullable(),
-        kind: z.literal('tour').nullable(),
-      }),
-    ) {}
-
-    @Controller()
-    class NullableConversionsController {
-      @Post()
-      create(@Body() body: NullableConversionsDto) {
-        return body;
-      }
-    }
-
-    const app = await createApp(NullableConversionsController);
-    const doc = cleanupOpenApiDoc(
-      SwaggerModule.createDocument(
-        app,
-        new DocumentBuilder().setOpenAPIVersion('3.0.0').build(),
-      ),
-    );
-
-    const properties = get(
-      doc,
-      'components.schemas.NullableConversionsDto.properties',
-    );
-
-    expect(properties?.count).toEqual({
-      type: 'number',
-      minimum: 0,
-      exclusiveMinimum: true,
-      nullable: true,
-    });
-    expect(properties?.kind).toEqual({
-      type: 'string',
-      enum: ['tour', null],
-      nullable: true,
-    });
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
   });
 
@@ -3585,31 +3481,108 @@ describe('issue#366 - propertyNames and exclusiveMinimum/Maximum in openapi 3.0'
   });
 });
 
-describe('issue#368', () => {
-  test('prefix removed from strict objects', async () => {
-    const Schema = z
-      .object({
-        name: z.string(),
-      })
-      .strict();
-
-    class Dto extends createZodDto(Schema) {}
+describe('issue#448', () => {
+  test('removes propertyNames from nullable record schemas for OpenAPI 3.0', async () => {
+    class NullableRecordDto extends createZodDto(
+      z.object({
+        transferInfo: z.record(z.string(), z.any()).nullish(),
+      }),
+    ) {}
 
     @Controller()
-    class ApiController {
-      constructor() {}
-
-      @Get()
-      createBook(@Query() _: Dto) {
-        throw new Error();
+    class NullableRecordController {
+      @Post()
+      create(@Body() body: NullableRecordDto) {
+        return body;
       }
     }
 
-    const doc = await getSwaggerDoc(ApiController);
+    const app = await createApp(NullableRecordController);
+    const doc = cleanupOpenApiDoc(
+      SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().setOpenAPIVersion('3.0.0').build(),
+      ),
+    );
+
+    const transferInfo = get(
+      doc,
+      'components.schemas.NullableRecordDto.properties.transferInfo',
+    );
+
+    expect(transferInfo).not.toHaveProperty('propertyNames');
+    expect(transferInfo).toHaveProperty('nullable', true);
     expect(JSON.stringify(doc)).not.toContain(PREFIX);
     expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
   });
+
+  test('converts const and exclusiveMinimum in nullable schemas for OpenAPI 3.0', async () => {
+    class NullableConversionsDto extends createZodDto(
+      z.object({
+        count: z.number().positive().nullable(),
+        kind: z.literal('tour').nullable(),
+      }),
+    ) {}
+
+    @Controller()
+    class NullableConversionsController {
+      @Post()
+      create(@Body() body: NullableConversionsDto) {
+        return body;
+      }
+    }
+
+    const app = await createApp(NullableConversionsController);
+    const doc = cleanupOpenApiDoc(
+      SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().setOpenAPIVersion('3.0.0').build(),
+      ),
+    );
+
+    const properties = get(
+      doc,
+      'components.schemas.NullableConversionsDto.properties',
+    );
+
+    expect(properties?.count).toEqual({
+      type: 'number',
+      minimum: 0,
+      exclusiveMinimum: true,
+      nullable: true,
+    });
+    expect(properties?.kind).toEqual({
+      type: 'string',
+      enum: ['tour', null],
+      nullable: true,
+    });
+    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  });
+});
+
+test('issue#368 - prefix removed from strict objects', async () => {
+  const Schema = z
+    .object({
+      name: z.string(),
+    })
+    .strict();
+
+  class Dto extends createZodDto(Schema) {}
+
+  @Controller()
+  class ApiController {
+    constructor() {}
+
+    @Get()
+    createBook(@Query() _: Dto) {
+      throw new Error();
+    }
+  }
+
+  const doc = await getSwaggerDoc(ApiController);
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 
 describe('issue#476 - content* keywords in OpenAPI 3.0', () => {
