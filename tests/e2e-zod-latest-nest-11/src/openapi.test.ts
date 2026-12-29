@@ -13,11 +13,13 @@ import {
 } from '@nestjs/common';
 import {
   ApiBody,
+  ApiExtraModels,
   ApiOkResponse,
   ApiProperty,
   ApiQuery,
   ApiResponse,
   DocumentBuilder,
+  getSchemaPath,
   SwaggerModule,
 } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
@@ -3760,6 +3762,244 @@ describe('issue#476 - content* keywords in OpenAPI 3.0', () => {
       contentEncoding: 'base64',
     });
     expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
+  });
+});
+
+describe('issue#375', () => {
+  test('rewrites $ref in array-response schema.items to the renamed schema id', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @Controller('items')
+    class ItemsController {
+      @Get()
+      @ZodResponse({ type: [ItemDto] })
+      list(): ItemDto[] {
+        return [];
+      }
+
+      @Get(':id')
+      @ZodResponse({ type: ItemDto })
+      getItem(@Param('id') _id: string): ItemDto {
+        return { id: '1' };
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    const schemas = doc.components?.schemas ?? {};
+    expect(schemas).toHaveProperty('Item_Output');
+    expect(schemas).not.toHaveProperty('ItemDto');
+    expect(schemas).not.toHaveProperty('ItemDto_Output');
+
+    const getRef = get(
+      doc,
+      'paths./items/{id}.get.responses.default.content.application/json.schema.$ref',
+    );
+    const listItemsRef = get(
+      doc,
+      'paths./items.get.responses.default.content.application/json.schema.items.$ref',
+    );
+
+    expect(getRef).toBe('#/components/schemas/Item_Output');
+    expect(listItemsRef).toBe('#/components/schemas/Item_Output');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites $ref in array-request schema.items to the renamed schema id', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @Controller()
+    class ItemsController {
+      @Post()
+      @ApiBody({ type: [ItemDto] })
+      createItems(@Body() _items: ItemDto[]) {
+        return [];
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    expect(
+      get(
+        doc,
+        'paths./.post.requestBody.content.application/json.schema.items.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites nested $refs in response schema properties', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @ApiExtraModels(ItemDto)
+    @Controller()
+    class ItemsController {
+      @Get()
+      @ApiOkResponse({
+        schema: {
+          type: 'object',
+          properties: {
+            item: { $ref: getSchemaPath(ItemDto) },
+          },
+        },
+      })
+      getItem(): { item: ItemDto } {
+        return { item: { id: '1' } };
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    expect(
+      get(
+        doc,
+        'paths./.get.responses.200.content.application/json.schema.properties.item.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites nested $refs in response schema allOf', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @ApiExtraModels(ItemDto)
+    @Controller()
+    class ItemsController {
+      @Get()
+      @ApiOkResponse({
+        schema: {
+          allOf: [{ $ref: getSchemaPath(ItemDto) }],
+        },
+      })
+      getItem(): ItemDto {
+        return { id: '1' };
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    expect(
+      get(
+        doc,
+        'paths./.get.responses.200.content.application/json.schema.allOf.0.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites nested $refs in response schema anyOf', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @ApiExtraModels(ItemDto)
+    @Controller()
+    class ItemsController {
+      @Get()
+      @ApiOkResponse({
+        schema: {
+          anyOf: [{ $ref: getSchemaPath(ItemDto) }],
+        },
+      })
+      getItem(): ItemDto {
+        return { id: '1' };
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    expect(
+      get(
+        doc,
+        'paths./.get.responses.200.content.application/json.schema.anyOf.0.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites nested $refs in response schema additionalProperties', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @ApiExtraModels(ItemDto)
+    @Controller()
+    class ItemsController {
+      @Get()
+      @ApiOkResponse({
+        schema: {
+          type: 'object',
+          additionalProperties: { $ref: getSchemaPath(ItemDto) },
+        },
+      })
+      getItems(): Record<string, ItemDto> {
+        return {};
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController);
+
+    expect(
+      get(
+        doc,
+        'paths./.get.responses.200.content.application/json.schema.additionalProperties.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.0')).toHaveLength(0);
+  });
+
+  test('rewrites nested $refs in response schema prefixItems', async () => {
+    const ItemSchema = z
+      .object({ id: z.string() })
+      .meta({ id: 'Item', title: 'Item' });
+    class ItemDto extends createZodDto(ItemSchema) {}
+
+    @ApiExtraModels(ItemDto)
+    @Controller()
+    class ItemsController {
+      @Get()
+      @ApiOkResponse({
+        schema: {
+          type: 'array',
+          prefixItems: [{ $ref: getSchemaPath(ItemDto) }],
+          items: {},
+        } as any,
+      })
+      getItem(): [ItemDto] {
+        return [{ id: '1' }];
+      }
+    }
+
+    const doc = await getSwaggerDoc(ItemsController, { version: '3.1' });
+
+    expect(
+      get(
+        doc,
+        'paths./.get.responses.200.content.application/json.schema.prefixItems.0.$ref',
+      ),
+    ).toBe('#/components/schemas/Item');
+    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+    expect(await getOpenApiErrors(doc, '3.1')).toHaveLength(0);
   });
 });
 // sync-tests:end
