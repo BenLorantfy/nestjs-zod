@@ -8,39 +8,37 @@ import { getOpenApiErrors, getSwaggerDoc, PREFIX } from './helpers';
 // sync-tests:start from=../../e2e-zod-latest-nest-10/src/swagger-7.test.ts version=3
 // This is the only test that runs on NestJS 10, with version 7 of
 // `@nestjs/swagger`. The other tests run on newer versions.
-describe('issue#371 - optional object properties in @nestjs/swagger version 7', () => {
-  test('does not include optional object as a required field', async () => {
-    class BodyDto extends createZodDto(
-      z.object({
-        name: z.string(),
-        filter: z
-          .object({
-            age: z.number(),
-          })
-          .optional(),
-      }),
-    ) {}
+test('issue#371 - does not include optional object as a required field', async () => {
+  class BodyDto extends createZodDto(
+    z.object({
+      name: z.string(),
+      filter: z
+        .object({
+          age: z.number(),
+        })
+        .optional(),
+    }),
+  ) {}
 
-    @Controller()
-    class TestController {
-      constructor() {}
+  @Controller()
+  class TestController {
+    constructor() {}
 
-      @Post()
-      create(@Body() _body: BodyDto) {
-        return {};
-      }
+    @Post()
+    create(@Body() _body: BodyDto) {
+      return {};
     }
+  }
 
-    const doc = await getSwaggerDoc(TestController);
+  const doc = await getSwaggerDoc(TestController);
 
-    expect(get(doc, 'components.schemas.BodyDto.required')).toEqual(['name']);
-    expect(
-      get(doc, 'components.schemas.BodyDto.properties.filter'),
-    ).not.toHaveProperty('selfRequired');
-    expect(JSON.stringify(doc)).not.toContain(PREFIX);
+  expect(get(doc, 'components.schemas.BodyDto.required')).toEqual(['name']);
+  expect(
+    get(doc, 'components.schemas.BodyDto.properties.filter'),
+  ).not.toHaveProperty('selfRequired');
+  expect(JSON.stringify(doc)).not.toContain(PREFIX);
 
-    expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
-    expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
-  });
+  expect(await getOpenApiErrors(doc, '3.0')).toEqual([]);
+  expect(await getOpenApiErrors(doc, '3.1')).toEqual([]);
 });
 // sync-tests:end
