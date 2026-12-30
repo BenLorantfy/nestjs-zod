@@ -125,6 +125,47 @@ test('allows setting status code and description', async () => {
     .expect(202);
 });
 
+// sync-tests:expected-versions latest
+test('issue#358 - forwards named response examples for single and array DTOs', async () => {
+  class BookDto extends createZodDto(z.object({ id: z.string() })) {}
+  const book = { id: '1' };
+  const single = { first: { summary: 'First book', value: book } };
+  const list = { empty: { summary: 'No books', value: [] } };
+
+  @Controller('books')
+  class BookController {
+    @Get('first')
+    @ZodResponse({ type: BookDto, status: 200, examples: single })
+    first() {
+      return book;
+    }
+
+    @Get()
+    @ZodResponse({ type: [BookDto], status: 200, examples: list })
+    all() {
+      return [book];
+    }
+  }
+
+  const { openApiDoc } = await setupApp(BookController);
+  const schema = { $ref: '#/components/schemas/BookDto_Output' };
+  expect(
+    get(
+      openApiDoc,
+      'paths./books/first.get.responses.200.content.application/json',
+    ),
+  ).toEqual({
+    schema,
+    examples: single,
+  });
+  expect(
+    get(openApiDoc, 'paths./books.get.responses.200.content.application/json'),
+  ).toEqual({
+    schema: { type: 'array', items: schema },
+    examples: list,
+  });
+});
+
 // sync-tests:expected-versions latest, 4.0.0
 test('serializes the return value and sets the openapi doc when using arrays', async () => {
   class BookDto extends createZodDto(

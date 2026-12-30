@@ -1,11 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { applyDecorators, HttpCode } from '@nestjs/common';
+import type { ApiResponseOptions } from '@nestjs/swagger';
 import { ZodSerializerDto } from './serializer';
 import { ZodDto } from './dto';
 import { assert } from './assert';
 import { input, output } from 'zod/v4/core';
 import { RequiredBy, UnknownSchema } from './types';
 import { ioSymbol } from './symbols';
+
+// Older versions of @nestjs/swagger do not support named response examples.
+type ResponseExamples = Extract<
+  ApiResponseOptions,
+  { examples?: unknown }
+>['examples'];
 
 let ApiResponse: typeof import('@nestjs/swagger').ApiResponse | undefined;
 try {
@@ -59,10 +66,12 @@ try {
 export function ZodResponse<TSchema extends UnknownSchema>({
   status,
   description,
+  examples,
   type,
 }: {
   status?: number;
   description?: string;
+  examples?: ResponseExamples;
   type: ZodDto<TSchema, true>;
 }): (
   target: object,
@@ -79,10 +88,12 @@ export function ZodResponse<
 >({
   status,
   description,
+  examples,
   type,
 }: {
   status?: number;
   description?: string;
+  examples?: ResponseExamples;
   type: [ZodDto<TSchema, true>];
 }): (
   target: object,
@@ -99,10 +110,12 @@ export function ZodResponse<
 export function ZodResponse<TSchema extends UnknownSchema>({
   status,
   description,
+  examples,
   type,
 }: {
   status?: number;
   description?: string;
+  examples?: ResponseExamples;
   type: ZodDto<TSchema, false>;
 }): (
   target: object,
@@ -119,10 +132,12 @@ export function ZodResponse<
 >({
   status,
   description,
+  examples,
   type,
 }: {
   status?: number;
   description?: string;
+  examples?: ResponseExamples;
   type: [ZodDto<TSchema, false>];
 }): (
   target: object,
@@ -137,10 +152,12 @@ export function ZodResponse<
 export function ZodResponse<TSchema extends UnknownSchema>({
   status,
   description,
+  examples,
   type,
 }: {
   status?: number;
   description?: string;
+  examples?: ResponseExamples;
   type: ZodDto<TSchema, boolean> | [ZodDto<TSchema, boolean>];
 }): (
   target: object,
@@ -173,6 +190,7 @@ export function ZodResponse<TSchema extends UnknownSchema>({
         ApiResponse({
           status,
           description,
+          ...(examples && { examples }),
           type: [
             !type[0].codec && '_zod' in type[0].schema
               ? type[0].Output
@@ -195,6 +213,7 @@ export function ZodResponse<TSchema extends UnknownSchema>({
         ApiResponse({
           status,
           description,
+          ...(examples && { examples }),
           type: !type.codec && '_zod' in type.schema ? type.Output : type,
         }),
         RequirePassthrough(),
