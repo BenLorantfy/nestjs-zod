@@ -18,7 +18,10 @@ interface ZodValidationPipeOptions {
 
   /**
    * If `true`, then an error will be thrown if the pipe tries to validate a
-   * value that is not typed with a nestjs-zod DTO
+   * value that is not typed with a nestjs-zod DTO.
+   *
+   * Custom parameter decorators (`metadata.type === 'custom'`) are skipped
+   * unless typed with a nestjs-zod DTO.
    *
    * It's recommended to set this to `true`, since it will catch cases where
    * we're not properly validating data
@@ -49,10 +52,12 @@ export function createZodValidationPipe({
         return validate(value, this.schemaOrDto, createValidationException);
       }
 
-      const { metatype } = metadata;
+      const { metatype, type } = metadata;
 
       if (!isZodDto(metatype)) {
-        if (strictSchemaDeclaration) {
+        // Custom parameter decorators (e.g. @Session(), @CurrentUser()) are not
+        // request payloads and are skipped by NestJS's built-in ValidationPipe.
+        if (strictSchemaDeclaration && type !== 'custom') {
           throw new ZodSchemaDeclarationException();
         }
         return value;

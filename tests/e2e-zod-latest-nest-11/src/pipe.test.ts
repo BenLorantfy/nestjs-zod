@@ -1,6 +1,15 @@
 // This file is copied from `e2e-zod-latest-nest-latest`. Edit it there, then run `pnpm -w sync-tests`
 // sync-tests:start from=../../e2e-zod-latest-nest-latest/src/pipe.test.ts
-import { ArgumentMetadata, Body, Controller, Post } from '@nestjs/common';
+import {
+  ArgumentMetadata,
+  Body,
+  Controller,
+  createParamDecorator,
+  ExecutionContext,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { IsString } from 'class-validator';
 import {
   createZodDto,
@@ -166,6 +175,144 @@ describe('issue#162', () => {
       .post('/users')
       .send({ name: 'test' })
       .expect(201);
+  });
+});
+
+describe('issue#415', () => {
+  const Session = createParamDecorator(
+    (_data: unknown, ctx: ExecutionContext) => {
+      const req = ctx.switchToHttp().getRequest();
+      return { user: { id: req.headers['x-user-id'] ?? 'user-1' } };
+    },
+  );
+
+  test('should not throw an error for a custom param decorator with a non-DTO type when strictSchemaDeclaration is true', async () => {
+    const StrictZodValidationPipe = createZodValidationPipe({
+      strictSchemaDeclaration: true,
+    });
+
+    type UserSession = { user: { id: string } };
+
+    @Controller('sessions')
+    class SessionController {
+      @Post()
+      createSession(@Session() session: UserSession) {
+        return session;
+      }
+    }
+
+    const { app } = await setupApp(SessionController, {
+      pipe: StrictZodValidationPipe,
+    });
+
+    await request(app.getHttpServer())
+      .post('/sessions')
+      .set('x-user-id', 'abc')
+      .expect(201)
+      .expect({ user: { id: 'abc' } });
+  });
+
+  test('should still validate a custom param decorator typed with a ZodDto when strictSchemaDeclaration is true', async () => {
+    const StrictZodValidationPipe = createZodValidationPipe({
+      strictSchemaDeclaration: true,
+    });
+
+    class StrictSessionDto extends createZodDto(
+      z.object({
+        user: z.object({
+          id: z.string(),
+        }),
+      }),
+    ) {}
+
+    @Controller('sessions')
+    class SessionController {
+      @Post()
+      createSession(@Session() session: StrictSessionDto) {
+        return session;
+      }
+    }
+
+    const { app } = await setupApp(SessionController, {
+      pipe: StrictZodValidationPipe,
+    });
+
+    await request(app.getHttpServer())
+      .post('/sessions')
+      .set('x-user-id', 'abc')
+      .expect(201)
+      .expect({ user: { id: 'abc' } });
+  });
+
+  test('should reject invalid data from a custom param decorator typed with a ZodDto', async () => {
+    const StrictZodValidationPipe = createZodValidationPipe({
+      strictSchemaDeclaration: true,
+    });
+
+    const BadSession = createParamDecorator(() => ({ user: { id: 123 } }));
+
+    class StrictSessionDto extends createZodDto(
+      z.object({
+        user: z.object({
+          id: z.string(),
+        }),
+      }),
+    ) {}
+
+    @Controller('sessions')
+    class SessionController {
+      @Post()
+      createSession(@BadSession() session: StrictSessionDto) {
+        return session;
+      }
+    }
+
+    const { app } = await setupApp(SessionController, {
+      pipe: StrictZodValidationPipe,
+    });
+
+    await request(app.getHttpServer()).post('/sessions').expect(400);
+  });
+
+  test('should still validate custom metadata when schemaOrDto is passed manually', () => {
+    const StrictZodValidationPipe = createZodValidationPipe({
+      strictSchemaDeclaration: true,
+    });
+
+    const pipe = new StrictZodValidationPipe(z.object({ id: z.string() }));
+
+    expect(pipe.transform({ id: 'ok' }, { type: 'custom' })).toEqual({
+      id: 'ok',
+    });
+    expect(() => pipe.transform({ id: 123 }, { type: 'custom' })).toThrowError(
+      ZodValidationException,
+    );
+  });
+
+  test('should still throw for query and param without a ZodDto when strictSchemaDeclaration is true', async () => {
+    const StrictZodValidationPipe = createZodValidationPipe({
+      strictSchemaDeclaration: true,
+    });
+
+    @Controller('items')
+    class ItemController {
+      @Post('query')
+      byQuery(@Query('q') q: string) {
+        return { q };
+      }
+
+      @Post(':id')
+      byParam(@Param('id') id: string) {
+        return { id };
+      }
+    }
+
+    const { app } = await setupApp(ItemController, {
+      pipe: StrictZodValidationPipe,
+    });
+
+    await request(app.getHttpServer()).post('/items/query?q=hi').expect(500);
+    await request(app.getHttpServer()).post('/items/123').expect(500);
   });
 });
 // sync-tests:end
