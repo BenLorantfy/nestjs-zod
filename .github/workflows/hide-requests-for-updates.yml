@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: spam-comment-${{ github.event.comment.id }}
+  group: hide-update-request-${{ github.event.comment.id }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          footer_marker='<!-- nestjs-zod-update-request-spam -->'
+          footer_marker='<!-- nestjs-zod-update-request -->'
           event_path="${GITHUB_EVENT_PATH:?}"
 
           comment_body="$(jq -r '.comment.body // empty' "$event_path")"
@@ -44,7 +44,7 @@ jobs:
           fi
 
           if [[ "$comment_body" == *"$footer_marker"* ]]; then
-            echo "Footer already present; moderation job will finish spam minimization if needed."
+            echo "Footer already present; moderation job will finish minimization if needed."
             echo "action=finish_minimize" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -155,7 +155,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          footer_marker='<!-- nestjs-zod-update-request-spam -->'
+          footer_marker='<!-- nestjs-zod-update-request -->'
           sponsorship_url='https://github.com/sponsors/BenLorantfy'
           event_path="${GITHUB_EVENT_PATH:?}"
 
@@ -199,11 +199,11 @@ jobs:
                 --jq '.data.node.isMinimized'
             )"
             if [[ "$is_minimized" != "true" ]]; then
-              echo "Footer already present; finishing spam minimization."
+              echo "Footer already present; finishing minimization."
               gh api graphql \
                 -f query='
                   mutation($id: ID!) {
-                    minimizeComment(input: { subjectId: $id, classifier: SPAM }) {
+                    minimizeComment(input: { subjectId: $id, classifier: LOW_QUALITY }) {
                       minimizedComment { isMinimized }
                     }
                   }
@@ -258,10 +258,10 @@ jobs:
             printf '%s\n\n%s\n\n---\n\n%s\n' \
               "$trimmed_body" \
               "$footer_marker" \
-              "This comment was hidden automatically because it asks for a release or progress update, as per [CONTRIBUTING.md](https://github.com/BenLorantfy/nestjs-zod/blob/main/CONTRIBUTING.md#asking-for-updates). Maintainers are unpaid volunteers and have limited time to respond. [Sponsor @BenLorantfy](${sponsorship_url}) on GitHub Sponsors to support this project and to stop comments being hidden in the future."
+              "This comment was hidden automatically because it asks for a release or progress update, as per [CONTRIBUTING.md](https://github.com/BenLorantfy/nestjs-zod/blob/main/CONTRIBUTING.md#asking-for-updates)."
           )"
 
-          echo "Marking comment ${comment_id} as spam."
+          echo "Hiding comment ${comment_id} as low quality."
           if [[ "$is_discussion" == "true" ]]; then
             jq -n --arg id "$comment_node_id" --arg body "$new_body" \
               '{query: "mutation($id: ID!, $body: String!) { updateDiscussionComment(input: { commentId: $id, body: $body }) { comment { id } } }", variables: {id: $id, body: $body}}' \
@@ -274,7 +274,7 @@ jobs:
           gh api graphql \
             -f query='
               mutation($id: ID!) {
-                minimizeComment(input: { subjectId: $id, classifier: SPAM }) {
+                minimizeComment(input: { subjectId: $id, classifier: LOW_QUALITY }) {
                   minimizedComment { isMinimized }
                 }
               }

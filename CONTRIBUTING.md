@@ -6,12 +6,16 @@ your contribution.
 
 ## Asking for updates
 
-Comments that only ask for a release or progress update are hidden
-automatically. Maintainers are unpaid volunteers and have limited time and
-mental energy. If you need updates or support, [sponsor
-@BenLorantfy](https://github.com/sponsors/BenLorantfy) on GitHub Sponsors.
-Comments from public sponsors are left visible, as are comments that also
-include a bug report, reproduction, or other discussion.
+Please don't leave comments that only ask when something will be released, or
+that only ask for a progress update. Those comments are hidden automatically by a bot.
+Watch the repository's releases if you want to know when a new version is out.
+
+Comments that only ask "any update?" puts pressure on an unpaid volunteer with
+limited time and mental energy.  [Maintainer burnout is real](https://www.sonarsource.com/blog/maintainer-burnout-is-real/).
+
+If you need updates or support, [sponsor
+@BenLorantfy](https://github.com/sponsors/BenLorantfy) on GitHub Sponsors. The
+bot does not hide any comments from sponsors who are supporting the project.
 
 ## When reporting a bug, create a test
 
