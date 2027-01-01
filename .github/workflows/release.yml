@@ -64,4 +64,4 @@ jobs:
           sed -i -E 's|\.?/examples/example|../../examples/example|g' packages/nestjs-zod/README.md
 
       - name: Publish to NPM
-        run: cd packages/nestjs-zod && npm publish
+        run: cd packages/nestjs-zod && pnpm publish --no-git-checks
