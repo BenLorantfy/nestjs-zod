@@ -4,6 +4,15 @@ When it comes to open source, there are different ways you can contribute, all
 of which are valuable. Here's few guidelines that should help you as you prepare
 your contribution.
 
+## Asking for updates
+
+Comments that only ask for a release or progress update are hidden
+automatically. Maintainers are unpaid volunteers and have limited time and
+mental energy. If you need updates or support, [sponsor
+@BenLorantfy](https://github.com/sponsors/BenLorantfy) on GitHub Sponsors.
+Comments from public sponsors are left visible, as are comments that also
+include a bug report, reproduction, or other discussion.
+
 ## When reporting a bug, create a test
 
 When you report a bug, it's helpful to include in the description a failing test that you expect to pass
