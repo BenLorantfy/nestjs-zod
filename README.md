@@ -517,8 +517,8 @@ export class AppModule {}
 #### `ZodResponse` (Sync run-time, compile-time, and docs-time schemas)
 
 ```ts
-function ZodResponse<TSchema extends UnknownSchema>({ status, description, type }: { status?: number, description?: string, type: ZodDto<TSchema> & { io: "input" } }): (target: object, propertyKey?: string | symbol, descriptor?: Pick<TypedPropertyDescriptor<(...args: any[]) => input<TSchema>|Promise<input<TSchema>>>, 'value'>) => void
-function ZodResponse<TSchema extends RequiredBy<UnknownSchema, 'array'>>({ status, description, type }: { status?: number, description?: string, type: [ZodDto<TSchema> & { io: "input" }] }): (target: object, propertyKey?: string | symbol, descriptor?: Pick<TypedPropertyDescriptor<(...args: any[]) => Array<input<TSchema>>|Promise<Array<input<TSchema>>>>, 'value'>) => void
+function ZodResponse<TSchema extends UnknownSchema>({ status, description, examples, type }: { status?: number, description?: string, examples?: ResponseExamples, type: ZodDto<TSchema> & { io: "input" } }): (target: object, propertyKey?: string | symbol, descriptor?: Pick<TypedPropertyDescriptor<(...args: any[]) => input<TSchema>|Promise<input<TSchema>>>, 'value'>) => void
+function ZodResponse<TSchema extends RequiredBy<UnknownSchema, 'array'>>({ status, description, examples, type }: { status?: number, description?: string, examples?: ResponseExamples, type: [ZodDto<TSchema> & { io: "input" }] }): (target: object, propertyKey?: string | symbol, descriptor?: Pick<TypedPropertyDescriptor<(...args: any[]) => Array<input<TSchema>>|Promise<Array<input<TSchema>>>>, 'value'>) => void
 ```
 
 Consolidation of multiple decorators that allows setting the run-time, compile-time, and docs-time schema all at once
@@ -529,6 +529,7 @@ Consolidation of multiple decorators that allows setting the run-time, compile-t
 ##### Parameters
 - `params.status` - Optionally sets the "happy-path" `status` of the response.  If provided, sets the status code using `@HttpCode` from `nestjs/common` and using `@ApiResponse` from `nestjs/swagger`
 - `params.description` - Optionally sets a description of the response using `@ApiResponse`
+- `params.examples` - Passes named examples to `@ApiResponse` for this response, e.g. `examples: { first: { summary: "First book", value: { id: "1" } } }`. Requires a version of `@nestjs/swagger` that supports named examples.
 - `params.type` - Sets the run-time (via `@ZodSerializerDto`), compile-time (via TypeScript), and docs-time (via `@ApiResponse`) response type.  
 
 ##### Example
